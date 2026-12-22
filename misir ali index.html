@@ -1,0 +1,3202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GENIUS IT SOLUTIONS — School Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
+  import { 
+    initializeFirestore, 
+    memoryLocalCache,
+    collection, getDocs, doc, setDoc, addDoc, updateDoc, deleteDoc, serverTimestamp, writeBatch 
+  } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBxQR8lcJmwqfGqSCHY3tzvSZGJWABOcEU",
+    authDomain: "haji-misir-ali.firebaseapp.com",
+    projectId: "haji-misir-ali",
+    storageBucket: "haji-misir-ali.firebasestorage.app",
+    messagingSenderId: "984680257272",
+    appId: "1:984680257272:web:d4342b64c1bd613ef44d0d",
+    measurementId: "G-47Z77LLHRB"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = initializeFirestore(app, { localCache: memoryLocalCache() });
+  const auth = getAuth(app);
+
+  window.FB = {
+    app, db, auth,
+    collection, getDocs, doc, setDoc, addDoc, updateDoc, deleteDoc, serverTimestamp, writeBatch,
+    signInWithEmailAndPassword, signOut, onAuthStateChanged
+  };
+  window.FB_READY = true;
+</script>
+
+<style>
+  :root{
+    --brand:#1d4ed8; --brand-dark:#1e40af; --brand-light:#dbeafe;
+    --bg:#f1f5f9; --card:#fff; --text:#0f172a; --muted:#64748b;
+    --border:#e2e8f0; --green:#10b981; --red:#ef4444; --amber:#f59e0b;
+    --shadow:0 1px 3px rgba(15,23,42,.06);
+    --shadow-lg:0 10px 25px rgba(15,23,42,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow-x:hidden}
+  body{font-family:'Inter','Hind Siliguri',sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,select,textarea{font-family:inherit;font-size:14px}
+  a{color:inherit;text-decoration:none}
+  .hidden{display:none!important}
+  .relative{position:relative}
+
+  .login-wrap{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}
+  @media(max-width:900px){.login-wrap{grid-template-columns:1fr}.login-left{display:none!important}}
+  .login-left{background:linear-gradient(135deg,#1e40af,#1d4ed8);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between}
+  .brand-logo{width:64px;height:64px;border-radius:14px;background:#fff;color:var(--brand);display:grid;place-items:center;font-weight:700;font-size:18px;overflow:hidden}
+  .brand-logo img{width:100%;height:100%;object-fit:contain;padding:4px}
+  .login-left h1{font-size:34px;line-height:1.2;margin-top:auto;margin-bottom:12px;font-weight:700}
+  .login-left p{color:#c7d7fe;max-width:420px}
+  .login-right{display:flex;align-items:center;justify-content:center;padding:32px}
+  .login-form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:16px}
+  .login-form h2{font-size:24px;font-weight:700}
+  .field label{display:block;font-size:13px;font-weight:500;color:#334155;margin-bottom:6px}
+  .field .input-wrap{position:relative}
+  .field .input-wrap > svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#94a3b8}
+  .field input{width:100%;padding:10px 12px 10px 38px;border:1px solid var(--border);border-radius:10px;background:#fff;outline:none;transition:.15s}
+  .field input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(29,78,216,.12)}
+  .toggle-pass{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:#94a3b8;padding:4px}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:10px;font-weight:500;font-size:14px;transition:.15s;white-space:nowrap}
+  .btn-primary{background:var(--brand);color:#fff}
+  .btn-primary:hover{background:var(--brand-dark)}
+  .btn-outline{border:1px solid var(--border);color:#334155;background:#fff}
+  .btn-outline:hover{background:#f8fafc}
+  .btn-danger{background:var(--red);color:#fff}
+  .btn-danger:hover{background:#dc2626}
+  .btn-ghost{color:#475569}
+  .btn-ghost:hover{background:#f1f5f9}
+  .btn-success{background:var(--green);color:#fff}
+  .btn-sm{padding:6px 10px;font-size:12.5px;border-radius:8px}
+  .btn:disabled{opacity:.6;cursor:not-allowed}
+  .alert-error{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:10px 12px;border-radius:10px;font-size:13px}
+  .alert-info{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;padding:10px 12px;border-radius:10px;font-size:12.5px}
+  .spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .app{display:flex;min-height:100vh}
+  .sidebar{width:260px;background:#fff;border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;transform:translateX(-100%);transition:.2s;z-index:40}
+  .sidebar.open{transform:translateX(0)}
+  @media(min-width:1024px){.sidebar{transform:translateX(0);position:sticky;top:0;height:100vh}}
+  .sidebar-head{padding:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;justify-content:space-between}
+  .sidebar-head .brand{display:flex;align-items:center;gap:12px}
+  .sidebar-head .logo{width:40px;height:40px;border-radius:12px;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px;overflow:hidden;flex-shrink:0}
+  .sidebar-head .logo img{width:100%;height:100%;object-fit:contain;padding:2px;background:#fff;border-radius:12px}
+  .sidebar-head .name{font-weight:600;line-height:1.2}
+  .sidebar-head .sub{font-size:11.5px;color:var(--muted)}
+  .sidebar-nav{padding:10px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:2px}
+  .nav-item{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:9px;color:#475569;font-weight:500;font-size:13.5px;transition:.15s;text-align:left;width:100%}
+  .nav-item:hover{background:#f1f5f9;color:var(--text)}
+  .nav-item.active{background:var(--brand-light);color:var(--brand-dark)}
+
+  .main{flex:1;display:flex;flex-direction:column;min-width:0}
+  .topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:12px;padding:0 16px}
+  .icon-btn{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#475569;position:relative;transition:.15s}
+  .icon-btn:hover{background:#f1f5f9}
+  .badge-dot{position:absolute;top:8px;right:8px;width:8px;height:8px;background:var(--red);border-radius:50%;border:2px solid #fff}
+  .user-btn{display:flex;align-items:center;gap:8px;padding:4px 8px 4px 4px;border-radius:10px}
+  .user-btn:hover{background:#f1f5f9}
+  .avatar{width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px}
+  .user-meta{text-align:left;line-height:1.15}
+  .user-meta .n{font-weight:500;font-size:13.5px}
+  .user-meta .r{font-size:11.5px;color:var(--muted)}
+  @media(max-width:640px){.user-meta{display:none}}
+  .dropdown{position:absolute;top:calc(100% + 6px);right:0;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);padding:6px;min-width:220px;z-index:30}
+  .dropdown-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;font-size:13.5px;width:100%;text-align:left}
+  .dropdown-item:hover{background:#f8fafc}
+  .dropdown-item.danger{color:var(--red)}
+  .search-wrap{position:relative;flex:1;max-width:420px}
+  .search-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#94a3b8}
+  .search-wrap input{width:100%;padding:9px 12px 9px 36px;border:1px solid var(--border);border-radius:10px;background:#f8fafc;outline:none}
+  .search-wrap input:focus{background:#fff;border-color:var(--brand);box-shadow:0 0 0 3px rgba(29,78,216,.1)}
+  .search-results{position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-lg);padding:6px;max-height:320px;overflow-y:auto;z-index:30}
+  .search-item{padding:8px 10px;border-radius:8px;display:flex;justify-content:space-between;font-size:13.5px;cursor:pointer}
+  .search-item:hover{background:#f8fafc}
+  .search-item .tag{font-size:11px;color:var(--muted)}
+
+  .content{padding:22px;flex:1}
+  @media(max-width:640px){.content{padding:14px}}
+
+  .page-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+  .page-head h1{font-size:22px;font-weight:700}
+  .page-head p{color:var(--muted);font-size:13px;margin-top:2px}
+  .page-head .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .card{background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
+  .card-pad{padding:18px}
+  .stat-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+  .stat{display:flex;align-items:center;gap:14px;padding:16px;background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
+  .stat .ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
+  .stat .lbl{font-size:12px;color:var(--muted)}
+  .stat .val{font-size:20px;font-weight:700;line-height:1.15}
+  .tone-blue{background:#dbeafe;color:#1e40af}
+  .tone-green{background:#d1fae5;color:#047857}
+  .tone-red{background:#fee2e2;color:#b91c1c}
+  .tone-amber{background:#fef3c7;color:#b45309}
+  .tone-slate{background:#e2e8f0;color:#334155}
+  .chart-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+  .chart-box{padding:16px;background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
+  .chart-box h3{font-size:15px;font-weight:600;margin-bottom:12px}
+  .bar{display:flex;align-items:flex-end;gap:8px;height:180px;padding:10px 0}
+  .bar .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+  .bar .col .fill{width:100%;background:linear-gradient(180deg,#2563eb,#1d4ed8);border-radius:6px 6px 0 0;min-height:6px;transition:.3s}
+  .bar .col .lbl{font-size:11.5px;color:var(--muted)}
+  .bar .col .v{font-size:11px;font-weight:600;color:#1e40af}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  thead th{text-align:left;padding:11px 12px;background:#f8fafc;color:#475569;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.03em;border-bottom:1px solid var(--border);white-space:nowrap}
+  tbody td{padding:11px 12px;border-bottom:1px solid var(--border)}
+  tbody tr:hover{background:#f8fafc}
+  .table-wrap{overflow-x:auto;border-radius:14px;background:#fff;border:1px solid var(--border);box-shadow:var(--shadow)}
+  .photo-sm{width:32px;height:32px;border-radius:50%;object-fit:cover}
+  .badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:500}
+  .badge-green{background:#d1fae5;color:#047857}
+  .badge-red{background:#fee2e2;color:#b91c1c}
+  .badge-amber{background:#fef3c7;color:#b45309}
+  .badge-blue{background:#dbeafe;color:#1e40af}
+  .badge-slate{background:#e2e8f0;color:#334155}
+  .row-actions{display:flex;gap:4px}
+  .row-actions button{width:30px;height:30px;border-radius:8px;color:#475569;display:grid;place-items:center}
+  .row-actions button:hover{background:#f1f5f9;color:var(--brand)}
+  .row-actions button.d:hover{background:#fef2f2;color:var(--red)}
+
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--border);background:#fff}
+  .toolbar input,.toolbar select{padding:8px 12px;border:1px solid var(--border);border-radius:9px;background:#fff;outline:none;max-width:280px}
+  .toolbar input:focus,.toolbar select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(29,78,216,.1)}
+  .toolbar input[type=search]{flex:1;min-width:180px}
+
+  .pagination{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#fff;border-top:1px solid var(--border);font-size:13px;flex-wrap:wrap;gap:8px}
+  .pagination .pages{display:flex;gap:4px;flex-wrap:wrap}
+  .pagination .page-btn{padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:#fff;font-size:13px}
+  .pagination .page-btn.active{background:var(--brand);border-color:var(--brand);color:#fff}
+  .pagination .page-btn:disabled{opacity:.45;cursor:not-allowed}
+
+  .modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.5);display:grid;place-items:center;padding:16px;z-index:60}
+  .modal{background:#fff;border-radius:16px;width:100%;max-width:760px;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow-lg)}
+  .modal-sm{max-width:420px}
+  .modal-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;z-index:2;border-radius:16px 16px 0 0}
+  .modal-head h3{font-size:16px;font-weight:600}
+  .modal-body{padding:20px}
+  .modal-foot{padding:14px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;background:#fff}
+  .form-grid{display:grid;gap:14px;grid-template-columns:repeat(2,1fr)}
+  @media(max-width:640px){.form-grid{grid-template-columns:1fr}}
+  .form-grid .full{grid-column:1/-1}
+  .form-grid label{display:block;font-size:12.5px;font-weight:500;color:#334155;margin-bottom:5px}
+  .form-grid input,.form-grid select,.form-grid textarea{width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:9px;background:#fff;outline:none;transition:.15s}
+  .form-grid input:focus,.form-grid select:focus,.form-grid textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(29,78,216,.1)}
+  .form-grid input.err{border-color:var(--red)}
+  .form-grid select optgroup{font-weight:700;color:#1e40af;background:#f8fafc}
+
+  .toast-wrap{position:fixed;top:16px;right:16px;z-index:100;display:flex;flex-direction:column;gap:8px}
+  .toast{padding:10px 16px;border-radius:10px;color:#fff;font-size:13.5px;font-weight:500;box-shadow:var(--shadow-lg);animation:slideIn .2s ease}
+  .toast.success{background:#059669}
+  .toast.error{background:#dc2626}
+  .toast.info{background:#0f172a}
+  @keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+  .empty{text-align:center;padding:40px 20px;color:var(--muted)}
+
+  .marks-input{width:70px;padding:6px 8px;border:1px solid var(--border);border-radius:6px;text-align:center;outline:none}
+  .marks-input:focus{border-color:var(--brand);box-shadow:0 0 0 2px rgba(29,78,216,.15)}
+  .marks-input.err{border-color:var(--red);background:#fef2f2}
+  .grade-pill{display:inline-block;padding:2px 8px;border-radius:6px;font-size:11.5px;font-weight:600}
+  .g-aplus{background:#d1fae5;color:#065f46}
+  .g-a{background:#dbeafe;color:#1e40af}
+  .g-b{background:#fef3c7;color:#92400e}
+  .g-c{background:#fed7aa;color:#9a3412}
+  .g-f{background:#fee2e2;color:#991b1b}
+
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .cal-cell{background:#fff;border:1px solid var(--border);border-radius:8px;padding:8px;min-height:80px;font-size:12px}
+  .cal-cell.head{background:#f8fafc;font-weight:600;text-align:center;padding:8px;min-height:auto;color:#475569}
+  .cal-cell .d{font-weight:600;margin-bottom:4px}
+
+  @media print{.no-print{display:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN VIEW ============ -->
+<div id="loginView" class="login-wrap">
+  <div class="login-left">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="brand-logo" id="loginLogo">NA</div>
+      <div>
+        <div style="font-weight:600" id="loginSchoolName">HAZI MISIR ALI COLLEGE</div>
+        <div style="font-size:12px;color:#c7d7fe" id="loginSchoolAddr">Bhuigor, Narayanganj</div>
+      </div>
+    </div>
+    <div>
+      <h1>School, College &amp; University<br>Management System</h1>
+      <p>Students · Teachers · Attendance · Exams · Results · Fees · Reports — সব একসাথে।</p>
+    </div>
+    <div style="font-size:12px;color:#c7d7fe" id="loginFooter">© 2026 Nabil Academy · 01575853658</div>
+  </div>
+  <div class="login-right">
+    <form class="login-form" id="loginForm">
+      <div>
+        <h2>Sign in</h2>
+        <p style="font-size:12.5px;color:var(--muted);margin-top:4px">Login with your Firebase account.</p>
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <div class="input-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <input id="loginEmail" type="text" placeholder="you@example.com">
+        </div>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <div class="input-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input id="loginPass" type="password" placeholder="••••••••">
+          <button type="button" class="toggle-pass" id="togglePass">👁</button>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#475569">
+        <label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="rememberMe"> Remember me</label>
+        <a href="#" style="color:var(--brand)">Forgot password?</a>
+      </div>
+      <div id="loginError" class="alert-error hidden"></div>
+      <div class="alert-info">Firebase account দিয়ে login করুন।</div>
+      <button type="submit" class="btn btn-primary" id="loginBtn" style="width:100%;padding:12px">
+        <span id="loginBtnText">Sign in</span>
+      </button>
+      <div style="text-align:center;margin-top:4px">
+        <button type="button" id="publicResultBtn"
+          style="color:var(--brand);font-size:13px;font-weight:500;text-decoration:underline">
+          🏆 Check Your Result (Student)
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ APP VIEW ============ -->
+<div id="appView" class="app hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <div class="brand">
+        <div class="logo" id="sidebarLogo">NA</div>
+        <div>
+          <div class="name" id="sidebarSchoolName">NABIL ACADEMY</div>
+          <div class="sub" id="sidebarSchoolAddr">Bhuigor, Narayanganj</div>
+        </div>
+      </div>
+      <button class="icon-btn" id="closeSidebar" style="display:none">✕</button>
+    </div>
+    <nav class="sidebar-nav" id="sidebarNav"></nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar no-print">
+      <button class="icon-btn" id="menuBtn" style="display:none">☰</button>
+      <div class="search-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="globalSearch" placeholder="Search students, teachers, notices…">
+        <div id="searchResults" class="search-results hidden"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-left:auto">
+        <div class="relative">
+          <button class="icon-btn" id="notifBtn">🔔 <span class="badge-dot"></span></button>
+          <div class="dropdown hidden" id="notifMenu" style="width:280px">
+            <div class="dropdown-item">📢 New admission request</div>
+            <div class="dropdown-item">💰 Fee due reminder</div>
+            <div class="dropdown-item">📅 Exam schedule published</div>
+          </div>
+        </div>
+        <div class="relative">
+          <button class="user-btn" id="userBtn">
+            <div class="avatar" id="userAvatar">A</div>
+            <div class="user-meta">
+              <div class="n" id="userName">Admin</div>
+              <div class="r" id="userRole">Super Admin</div>
+            </div>
+          </button>
+          <div class="dropdown hidden" id="userMenu">
+            <div class="dropdown-item" data-goto="settings">⚙️ Settings</div>
+            <button class="dropdown-item danger" id="logoutBtn">🚪 Logout</button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main class="content" id="content"></main>
+  </div>
+</div>
+
+<!-- ============ TOAST ============ -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ============ PUBLIC RESULT MODAL ============ -->
+<div id="publicResultModal" class="modal-bg hidden" style="z-index:80">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-head">
+      <h3>🏆 Check Your Result</h3>
+      <button class="icon-btn" id="closePublicResult">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div><label>Class</label>
+          <select id="prClass"><option value="">— Select Class —</option></select>
+        </div>
+        <div><label>Roll Number</label>
+          <input id="prRoll" type="text" placeholder="e.g. 101">
+        </div>
+        <div class="full">
+          <button class="btn btn-primary" id="prSearchBtn" style="width:100%">🔍 Find Result</button>
+        </div>
+      </div>
+      <div id="prResult" style="margin-top:16px"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= CONSTANTS ================= */
+const SECTIONS = ["A","B","C","D","E","F","G","H","I","J","K","L","M"];
+
+const SESSIONS = (() => {
+  const current = new Date().getFullYear();
+  const list = [];
+  for (let y = current - 3; y <= current + 3; y++) list.push(String(y));
+  return list;
+})();
+
+const INSTITUTION_TYPES = {
+  school: {
+    label: "🏫 School",
+    classes: ["Class 1","Class 2","Class 3","Class 4","Class 5","Class 6","Class 7","Class 8","Class 9","Class 10"],
+    subjects: ["Bangla","English","Mathematics","Science","ICT","Religion","Social Science","Physical Education","Arts & Crafts"]
+  },
+  college: {
+    label: "🎓 College",
+    classes: ["HSC 1st Year","HSC 2nd Year","Honors 1st Year","Honors 2nd Year","Honors 3rd Year","Honors 4th Year","Masters 1st Year","Masters 2nd Year"],
+    subjects: ["ICT","Physics","Chemistry","Biology","Higher Mathematics","Accounting","Business Studies","Economics","Civics and good governance","Logic","Management","Finance","Islamic History","Political Science","Sociology","Philosophy","social work","bangla 1st paper","bangla 2nd paper","English 1st paper","English 2nd paper"]
+  },
+  university: {
+    label: "🏛️ University",
+    classes: ["Semester 1","Semester 2","Semester 3","Semester 4","Semester 5","Semester 6","Semester 7","Semester 8"],
+    subjects: ["Bangla","English","ICT","Mathematics","Physics","Chemistry","Biology","Computer Science","Programming","Data Structures","Algorithms","Database","Operating Systems","Networking","Software Engineering","Accounting","Management","Marketing","Finance","Economics","Business Communication","Statistics","Research Methodology","Microeconomics","Macroeconomics","Business Law","HRM"]
+  }
+};
+
+const CLASSES = [
+  ...INSTITUTION_TYPES.school.classes,
+  ...INSTITUTION_TYPES.college.classes,
+  ...INSTITUTION_TYPES.university.classes
+];
+
+const ALL_SUBJECTS = [...new Set([
+  ...INSTITUTION_TYPES.school.subjects,
+  ...INSTITUTION_TYPES.college.subjects,
+  ...INSTITUTION_TYPES.university.subjects
+])];
+
+function institutionOf(className){
+  if(!className) return "school";
+  if(INSTITUTION_TYPES.school.classes.includes(className)) return "school";
+  if(INSTITUTION_TYPES.college.classes.includes(className)) return "college";
+  if(INSTITUTION_TYPES.university.classes.includes(className)) return "university";
+  return "school";
+}
+function subjectsOf(className){
+  return INSTITUTION_TYPES[institutionOf(className)].subjects;
+}
+
+const GRADE_RULES = [
+  {min:80,max:100,grade:"A+",gpa:5.00},
+  {min:70,max:79, grade:"A", gpa:4.00},
+  {min:60,max:69, grade:"A-",gpa:3.50},
+  {min:50,max:59, grade:"B", gpa:3.00},
+  {min:40,max:49, grade:"C", gpa:2.00},
+  {min:33,max:39, grade:"D", gpa:1.00},
+  {min:0, max:32, grade:"F", gpa:0.00},
+];
+
+const gradeFor = p => GRADE_RULES.find(r=>p>=r.min && p<=r.max) || {grade:"F",gpa:0};
+const formatBDT = n => `৳ ${Number(n||0).toLocaleString("en-BD")}`;
+const $ = (s,root=document)=>root.querySelector(s);
+const $$ = (s,root=document)=>[...root.querySelectorAll(s)];
+
+function classSelectHtml(selectedValue, name="class", id=""){
+  const idAttr = id ? `id="${id}"` : "";
+  const nameAttr = name ? `name="${name}"` : "";
+  return `<select ${nameAttr} ${idAttr}>
+    <option value="">— Select Class —</option>
+    <optgroup label="🏫 School">
+      ${INSTITUTION_TYPES.school.classes.map(c=>`<option ${selectedValue===c?"selected":""}>${c}</option>`).join("")}
+    </optgroup>
+    <optgroup label="🎓 College">
+      ${INSTITUTION_TYPES.college.classes.map(c=>`<option ${selectedValue===c?"selected":""}>${c}</option>`).join("")}
+    </optgroup>
+    <optgroup label="🏛️ University">
+      ${INSTITUTION_TYPES.university.classes.map(c=>`<option ${selectedValue===c?"selected":""}>${c}</option>`).join("")}
+    </optgroup>
+  </select>`;
+}
+function classFilterHtml(selectedValue, id=""){
+  const idAttr = id ? `id="${id}"` : "";
+  return `<select ${idAttr}>
+    <option value="">All Classes</option>
+    <optgroup label="🏫 School">
+      ${INSTITUTION_TYPES.school.classes.map(c=>`<option ${selectedValue===c?"selected":""}>${c}</option>`).join("")}
+    </optgroup>
+    <optgroup label="🎓 College">
+      ${INSTITUTION_TYPES.college.classes.map(c=>`<option ${selectedValue===c?"selected":""}>${c}</option>`).join("")}
+    </optgroup>
+    <optgroup label="🏛️ University">
+      ${INSTITUTION_TYPES.university.classes.map(c=>`<option ${selectedValue===c?"selected":""}>${c}</option>`).join("")}
+    </optgroup>
+  </select>`;
+}
+function sectionSelectHtml(selectedValue, name="section", id=""){
+  const idAttr = id ? `id="${id}"` : "";
+  const nameAttr = name ? `name="${name}"` : "";
+  return `<select ${nameAttr} ${idAttr}>
+    ${SECTIONS.map(s=>`<option ${selectedValue===s?"selected":""}>${s}</option>`).join("")}
+  </select>`;
+}
+
+/* ================= STORAGE ================= */
+const storage = {
+  get(key,fb){ try{ const v = localStorage.getItem(key); return v?JSON.parse(v):fb; } catch{ return fb; } },
+  set(key,v){ localStorage.setItem(key, JSON.stringify(v)); },
+  remove(key){ localStorage.removeItem(key); }
+};
+
+/* ================= FIREBASE SERVICE ================= */
+function getFB(){
+  if(!window.FB_READY) throw new Error("Firebase এখনো ready হয়নি।");
+  return window.FB;
+}
+function stripTimestamps(obj){
+  if(!obj || typeof obj !== "object") return obj;
+  const out = {};
+  for(const k of Object.keys(obj)){
+    const v = obj[k];
+    if(v && typeof v === "object" && typeof v.toDate === "function"){
+      out[k] = v.toDate().toISOString();
+    } else out[k] = v;
+  }
+  return out;
+}
+function firebaseService(collectionName){
+  return {
+    async list(){
+      const FB = getFB();
+      const snap = await FB.getDocs(FB.collection(FB.db, collectionName));
+      return snap.docs.map(d => stripTimestamps({ id: d.id, ...d.data() }));
+    },
+    async get(id){
+      const FB = getFB();
+      const snap = await FB.getDocs(FB.collection(FB.db, collectionName));
+      const found = snap.docs.find(d => d.id === id);
+      return found ? stripTimestamps({ id: found.id, ...found.data() }) : null;
+    },
+    async create(payload){
+      const FB = getFB();
+      const customId = payload.id;
+      if(customId){
+        await FB.setDoc(FB.doc(FB.db, collectionName, customId), { ...payload, createdAt: FB.serverTimestamp() });
+        return { id: customId, ...payload };
+      } else {
+        const ref = await FB.addDoc(FB.collection(FB.db, collectionName), { ...payload, createdAt: FB.serverTimestamp() });
+        return { id: ref.id, ...payload };
+      }
+    },
+    async update(id, payload){
+      const FB = getFB();
+      await FB.updateDoc(FB.doc(FB.db, collectionName, id), { ...payload, updatedAt: FB.serverTimestamp() });
+      return { id, ...payload };
+    },
+    async remove(id){
+      const FB = getFB();
+      await FB.deleteDoc(FB.doc(FB.db, collectionName, id));
+      return true;
+    }
+  };
+}
+
+const studentService = firebaseService("students");
+const teacherService = firebaseService("teachers");
+const staffService   = firebaseService("staff");
+const noticeService  = firebaseService("notices");
+const examService    = firebaseService("exams");
+const classService   = firebaseService("classes");
+const subjectService = firebaseService("subjects");
+const marksService   = firebaseService("marks");
+const feeService     = firebaseService("fees");
+
+/* ================= BULK DELETE ================= */
+async function bulkDeleteCollection(collectionName, items){
+  const FB = getFB();
+  if(!items || !items.length) return { successCount: 0, failCount: 0 };
+  const CHUNK_SIZE = 450;
+  let successCount = 0, failCount = 0;
+  for(let i = 0; i < items.length; i += CHUNK_SIZE){
+    const chunk = items.slice(i, i + CHUNK_SIZE);
+    try {
+      const batch = FB.writeBatch(FB.db);
+      for(const item of chunk) batch.delete(FB.doc(FB.db, collectionName, item.id));
+      await batch.commit();
+      successCount += chunk.length;
+    } catch(err){
+      console.error(`Batch failed for ${collectionName}:`, err);
+      failCount += chunk.length;
+    }
+  }
+  return { successCount, failCount };
+}
+async function deleteAllInCollection(collectionName){
+  const FB = getFB();
+  const snap = await FB.getDocs(FB.collection(FB.db, collectionName));
+  const items = snap.docs.map(d => ({ id: d.id }));
+  return bulkDeleteCollection(collectionName, items);
+}
+const ALL_COLLECTIONS = ["students","teachers","staff","fees","marks","notices","exams","classes","subjects","attendance"];
+async function fullReset(){
+  const results = {};
+  for(const col of ALL_COLLECTIONS){
+    try {
+      const { successCount, failCount } = await deleteAllInCollection(col);
+      results[col] = { success: successCount, fail: failCount };
+    } catch(err){ results[col] = "ERR: " + err.message; }
+  }
+  return results;
+}
+
+/* ================= SETTINGS + LOGO ================= */
+function getSettings(){
+  return storage.get("na_settings", {
+    name:"HAZI MISIR ALI COLLEGE", phone:"01778899001",
+    email:"info@misiraliclg.com",
+    address:"Delpara, Narayanganj, Bangladesh",
+    website:"", headTeacher:"", logo:""
+  });
+}
+function saveSettings(patch){ storage.set("na_settings", { ...getSettings(), ...patch }); }
+function getLogoHtml(){
+  const s = getSettings();
+  if(s.logo) return `<img src="${s.logo}" style="width:100%;height:100%;object-fit:contain;background:#fff;border-radius:10px;padding:2px">`;
+  return "NA";
+}
+function refreshLogoEverywhere(){
+  const s = getSettings();
+  const sl = document.getElementById("sidebarLogo"); if(sl) sl.innerHTML = getLogoHtml();
+  const ll = document.getElementById("loginLogo"); if(ll) ll.innerHTML = getLogoHtml();
+  const sn = document.getElementById("sidebarSchoolName"); if(sn) sn.textContent = s.name || "HAZI MISIR ALI COLLEGE";
+  const sa = document.getElementById("sidebarSchoolAddr"); if(sa) sa.textContent = s.address || "DELPARA, Narayanganj";
+  const ln = document.getElementById("loginSchoolName"); if(ln) ln.textContent = s.name || "HAZI MISIR ALI COLLEGE";
+  const la = document.getElementById("loginSchoolAddr"); if(la) la.textContent = s.address || "DELPARA, Narayanganj";
+  const lf = document.getElementById("loginFooter"); if(lf) lf.textContent = `© 2026 ${s.name || "HAZI MISIR ALI COLLEGE"} · ${s.phone || ""}`;
+}
+
+/* ================= AUTH ================= */
+let currentUser = null;
+
+/* ================= TOAST ================= */
+function toast(msg, type="info"){
+  const el = document.createElement("div");
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  $("#toastWrap").appendChild(el);
+  setTimeout(()=>el.remove(), 3500);
+}
+
+/* ================= CONFIRM DIALOG ================= */
+function confirmDialog({ title, message, confirmText = "Delete", danger = true }){
+  return new Promise((resolve) => {
+    const modal = document.createElement("div");
+    modal.className = "modal-bg";
+    modal.innerHTML = `
+      <div class="modal modal-sm" style="max-width:420px">
+        <div class="modal-head" style="border-bottom:none;padding-bottom:4px">
+          <h3 style="font-size:16px">${title || "Are you sure?"}</h3>
+          <button class="icon-btn" data-close>✕</button>
+        </div>
+        <div class="modal-body" style="padding-top:8px;padding-bottom:12px">
+          <p style="color:#475569;font-size:13.5px;line-height:1.5">${message || "This action cannot be undone."}</p>
+        </div>
+        <div class="modal-foot" style="border-top:none;padding-top:0">
+          <button class="btn btn-outline" data-cancel>Cancel</button>
+          <button class="btn ${danger?"btn-danger":"btn-primary"}" data-confirm>${confirmText}</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    const close = (r) => { modal.remove(); resolve(r); };
+    $$("[data-close]", modal).forEach(b => b.addEventListener("click", () => close(false)));
+    $("[data-cancel]", modal).addEventListener("click", () => close(false));
+    $("[data-confirm]", modal).addEventListener("click", () => close(true));
+    modal.addEventListener("click", (e) => { if (e.target === modal) close(false); });
+  });
+}
+
+/* ================= BULK CONFIRM ================= */
+async function confirmBulkDelete({ count, itemName }){
+  const first = await confirmDialog({
+    title: `Delete ALL ${itemName}?`,
+    message: `⚠️ এই কাজটি ${count}টি ${itemName}-কে Firestore থেকে permanently delete করবে।`,
+    confirmText: "Continue"
+  });
+  if(!first) return false;
+  return new Promise((resolve) => {
+    const modal = document.createElement("div");
+    modal.className = "modal-bg";
+    modal.innerHTML = `
+      <div class="modal modal-sm" style="max-width:440px">
+        <div class="modal-head" style="border-bottom:none;padding-bottom:4px">
+          <h3 style="font-size:16px;color:#b91c1c">⚠️ Final Confirmation</h3>
+          <button class="icon-btn" data-close>✕</button>
+        </div>
+        <div class="modal-body" style="padding-top:8px;padding-bottom:12px">
+          <p style="color:#475569;font-size:13.5px;line-height:1.5;margin-bottom:10px">
+            টাইপ করুন: <strong style="color:#b91c1c">DELETE ALL</strong>
+          </p>
+          <input type="text" id="bulkConfirmInput" placeholder="DELETE ALL" autocomplete="off"
+            style="width:100%;padding:10px 12px;border:2px solid #fecaca;border-radius:9px;outline:none;font-size:14px;font-weight:600;text-align:center">
+        </div>
+        <div class="modal-foot" style="border-top:none;padding-top:0">
+          <button class="btn btn-outline" data-cancel>Cancel</button>
+          <button class="btn btn-danger" id="bulkConfirmBtn" disabled>🗑 Delete All Permanently</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    const close = (r) => { modal.remove(); resolve(r); };
+    const input = $("#bulkConfirmInput", modal);
+    const btn = $("#bulkConfirmBtn", modal);
+    input.addEventListener("input", () => { btn.disabled = input.value.trim() !== "DELETE ALL"; });
+    input.focus();
+    $$("[data-close]", modal).forEach(b => b.addEventListener("click", () => close(false)));
+    $("[data-cancel]", modal).addEventListener("click", () => close(false));
+    btn.addEventListener("click", () => close(true));
+    modal.addEventListener("click", (e) => { if (e.target === modal) close(false); });
+  });
+}
+
+/* ================= FULL RESET CONFIRM ================= */
+async function confirmFullReset(){
+  const first = await confirmDialog({
+    title: "🔄 FULL RESET — সব ডেটা মুছে যাবে?",
+    message: "⚠️ সব collection থেকে ডেটা permanently delete হবে। এটা undo করা যাবে না।",
+    confirmText: "Continue"
+  });
+  if(!first) return false;
+  return new Promise((resolve) => {
+    const modal = document.createElement("div");
+    modal.className = "modal-bg";
+    modal.innerHTML = `
+      <div class="modal modal-sm" style="max-width:480px">
+        <div class="modal-head" style="border-bottom:none;padding-bottom:4px">
+          <h3 style="font-size:16px;color:#b91c1c">⚠️ FINAL CONFIRMATION</h3>
+          <button class="icon-btn" data-close>✕</button>
+        </div>
+        <div class="modal-body" style="padding-top:8px;padding-bottom:12px">
+          <p style="color:#475569;font-size:13.5px;line-height:1.5;margin-bottom:10px">
+            টাইপ করুন: <strong style="color:#b91c1c">RESET ALL DATA</strong>
+          </p>
+          <input type="text" id="resetConfirmInput" placeholder="RESET ALL DATA" autocomplete="off"
+            style="width:100%;padding:10px 12px;border:2px solid #fecaca;border-radius:9px;outline:none;font-size:14px;font-weight:600;text-align:center">
+        </div>
+        <div class="modal-foot" style="border-top:none;padding-top:0">
+          <button class="btn btn-outline" data-cancel>Cancel</button>
+          <button class="btn btn-danger" id="resetConfirmBtn" disabled>🔄 RESET EVERYTHING</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    const close = (r) => { modal.remove(); resolve(r); };
+    const input = $("#resetConfirmInput", modal);
+    const btn = $("#resetConfirmBtn", modal);
+    input.addEventListener("input", () => { btn.disabled = input.value.trim() !== "RESET ALL DATA"; });
+    input.focus();
+    $$("[data-close]", modal).forEach(b => b.addEventListener("click", () => close(false)));
+    $("[data-cancel]", modal).addEventListener("click", () => close(false));
+    btn.addEventListener("click", () => close(true));
+    modal.addEventListener("click", (e) => { if (e.target === modal) close(false); });
+  });
+}
+
+/* ================= LOGIN ================= */
+$("#togglePass").addEventListener("click", ()=>{
+  const p = $("#loginPass");
+  p.type = p.type==="password" ? "text" : "password";
+});
+$("#loginForm").addEventListener("submit", async e=>{
+  e.preventDefault();
+  const email = $("#loginEmail").value.trim();
+  const password = $("#loginPass").value.trim();
+  const remember = $("#rememberMe").checked;
+  const errBox = $("#loginError");
+  errBox.classList.add("hidden");
+  if(!email || !password){
+    errBox.textContent = "Please fill in both fields.";
+    errBox.classList.remove("hidden");
+    return;
+  }
+  const btn = $("#loginBtn");
+  btn.disabled = true;
+  $("#loginBtnText").innerHTML = `<span class="spinner"></span> Signing in…`;
+  try {
+    const FB = getFB();
+    const cred = await FB.signInWithEmailAndPassword(FB.auth, email, password);
+    const user = cred.user;
+    let profile = { name: user.email.split("@")[0], role: "User", email: user.email };
+    try {
+      const snap = await FB.getDocs(FB.collection(FB.db, "users"));
+      const found = snap.docs.find(d => d.id === user.uid);
+      if(found) profile = { ...profile, ...found.data() };
+    } catch(e){}
+    currentUser = { uid: user.uid, ...profile };
+    if(remember) localStorage.setItem("na_remember", email);
+    toast("Welcome, " + currentUser.name, "success");
+    showApp();
+  } catch (err) {
+    console.error(err);
+    let msg = "Login failed.";
+    if(err.code === "auth/user-not-found") msg = "No account with that email.";
+    else if(err.code === "auth/wrong-password") msg = "Wrong password.";
+    else if(err.code === "auth/invalid-credential") msg = "Invalid email or password.";
+    else if(err.code === "auth/invalid-email") msg = "Invalid email format.";
+    else if(err.message) msg = err.message;
+    errBox.textContent = msg;
+    errBox.classList.remove("hidden");
+    btn.disabled = false;
+    $("#loginBtnText").textContent = "Sign in";
+  }
+});
+
+/* ================= NAV ================= */
+const NAV_ITEMS = [
+  { key:"dashboard",  label:"Dashboard",   icon:"📊" },
+  { key:"students",   label:"Students",    icon:"👥" },
+  { key:"teachers",   label:"Teachers",    icon:"🎓" },
+  { key:"staff",      label:"Staff",       icon:"🧑‍💼" },
+  { key:"classes",    label:"Classes",     icon:"🏫" },
+  { key:"subjects",   label:"Subjects",    icon:"📚" },
+  { key:"attendance", label:"Attendance",  icon:"✅" },
+  { key:"exams",      label:"Exams",       icon:"📝" },
+  { key:"marks",      label:"Marks Entry", icon:"✍️" },
+  { key:"results",    label:"Results",     icon:"🏆" },
+  { key:"admit-cards",label:"Admit Cards", icon:"🎫" },
+  { key:"fees",       label:"Fees",        icon:"💵" },
+  { key:"payments",   label:"Payments",    icon:"🧾" },
+  { key:"notices",    label:"Notices",     icon:"📢" },
+  { key:"calendar",   label:"Calendar",    icon:"📅" },
+  { key:"reports",    label:"Reports",     icon:"📈" },
+  { key:"settings",   label:"Settings",    icon:"⚙️" }
+];
+let currentRoute = "dashboard";
+function buildSidebar(){
+  const nav = $("#sidebarNav");
+  nav.innerHTML = NAV_ITEMS.map(item=>`
+    <button class="nav-item ${item.key===currentRoute?"active":""}" data-route="${item.key}">
+      <span style="font-size:16px">${item.icon}</span><span>${item.label}</span>
+    </button>
+  `).join("");
+  $$(".nav-item", nav).forEach(btn=>{
+    btn.addEventListener("click", ()=>{ navigate(btn.dataset.route); $("#sidebar").classList.remove("open"); });
+  });
+}
+function navigate(route){ currentRoute = route; buildSidebar(); renderPage(); window.scrollTo(0,0); }
+
+/* ================= ROUTER ================= */
+const pages = {
+  dashboard: renderDashboard, students: renderStudents, teachers: renderTeachers,
+  staff: renderStaff, classes: renderClasses, subjects: renderSubjects,
+  attendance: renderAttendance, exams: renderExams, marks: renderMarks,
+  results: renderResults, "admit-cards": renderAdmitCards, fees: renderFees,
+  payments: renderPayments, notices: renderNotices, calendar: renderCalendar,
+  reports: renderReports, settings: renderSettings,
+};
+async function renderPage(){
+  const fn = pages[currentRoute] || renderDashboard;
+  $("#content").innerHTML = `<div class="empty">Loading…</div>`;
+  try{ await fn(); }
+  catch(err){ console.error(err); $("#content").innerHTML = `<div class="empty">Error: ${err.message}</div>`; }
+}
+
+/* ================= DASHBOARD ================= */
+async function renderDashboard(){
+  const students = await studentService.list();
+  const teachers = await teacherService.list();
+  const staff = await staffService.list();
+  const fees = await feeService.list();
+  const exams = await examService.list();
+  const totalFees = fees.reduce((a,f)=>a+(f.total||0),0);
+  const totalPaid = fees.reduce((a,f)=>a+(f.paid||0),0);
+  const totalDue = totalFees - totalPaid;
+  const stats = [
+    { label:"Total Students", value: students.length, icon:"👥", tone:"blue" },
+    { label:"Total Teachers", value: teachers.length, icon:"🎓", tone:"green" },
+    { label:"Total Staff",    value: staff.length,   icon:"🧑‍💼", tone:"slate" },
+    { label:"Total Classes",  value: CLASSES.length, icon:"🏫", tone:"amber" },
+    { label:"Total Fees",     value: formatBDT(totalFees), icon:"💵", tone:"blue" },
+    { label:"Total Paid",     value: formatBDT(totalPaid), icon:"✅", tone:"green" },
+    { label:"Total Due",      value: formatBDT(totalDue),  icon:"⚠️", tone:"red" },
+    { label:"Upcoming Exams", value: exams.length, icon:"📝", tone:"amber" },
+  ];
+  const attendanceBars = [92,88,95,90,87,93].map((v,i)=>({label:["Jan","Feb","Mar","Apr","May","Jun"][i], value:v}));
+  const feeBars = [200,180,240,210,260,300].map((v,i)=>({label:["Jan","Feb","Mar","Apr","May","Jun"][i], value:v}));
+  const classDist = INSTITUTION_TYPES.school.classes.slice(0,6).map(c=>({name:c, count: students.filter(s=>s.class===c).length}));
+  const maxClass = Math.max(...classDist.map(x=>x.count), 1);
+  $("#content").innerHTML = `
+    <div class="page-head"><div><h1>Dashboard</h1><p>Welcome back, ${currentUser?.name || "Admin"}.</p></div></div>
+    <div class="stat-grid" style="margin-bottom:20px">
+      ${stats.map(s=>`
+        <div class="stat"><div class="ico tone-${s.tone}" style="font-size:20px">${s.icon}</div>
+          <div><div class="lbl">${s.label}</div><div class="val">${s.value}</div></div></div>
+      `).join("")}
+    </div>
+    <div class="chart-grid">
+      <div class="chart-box"><h3>Monthly Attendance (%)</h3>
+        <div class="bar">${attendanceBars.map(b=>`<div class="col"><div class="v">${b.value}%</div>
+          <div class="fill" style="height:${b.value}%"></div><div class="lbl">${b.label}</div></div>`).join("")}</div>
+      </div>
+      <div class="chart-box"><h3>Fee Collection (k৳)</h3>
+        <div class="bar">${feeBars.map(b=>`<div class="col"><div class="v">${b.value}</div>
+          <div class="fill" style="height:${(b.value/300)*100}%"></div><div class="lbl">${b.label}</div></div>`).join("")}</div>
+      </div>
+      <div class="chart-box"><h3>Class-wise Students (School)</h3>
+        <div class="bar">${classDist.map(b=>`<div class="col"><div class="v">${b.count}</div>
+          <div class="fill" style="height:${(b.count/maxClass)*100}%"></div><div class="lbl">${b.name.replace("Class ","")}</div></div>`).join("")}</div>
+      </div>
+    </div>
+  `;
+}
+
+/* ================= PHOTO PICKER ================= */
+function photoPickerHtml(prefix){
+  return `
+    <div class="full">
+      <label>Photo</label>
+      <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
+        <img id="${prefix}PhotoPreview" src="https://i.pravatar.cc/120?img=1"
+          style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid #e2e8f0;background:#f8fafc">
+        <div style="flex:1;min-width:220px">
+          <input type="file" id="${prefix}PhotoFile" accept="image/*" style="width:100%;padding:8px;border:1px solid #e2e8f0;border-radius:8px;background:#fff">
+          <div style="font-size:11.5px;color:#64748b;margin-top:6px">অথবা সরাসরি image URL দিন (500 KB এর কম):</div>
+          <input type="text" name="photo" id="${prefix}PhotoUrl" placeholder="https://…" style="margin-top:4px">
+        </div>
+      </div>
+    </div>
+  `;
+}
+function bindPhotoPicker(prefix, modal){
+  const fileInput = $(`#${prefix}PhotoFile`, modal);
+  const urlInput  = $(`#${prefix}PhotoUrl`, modal);
+  const preview   = $(`#${prefix}PhotoPreview`, modal);
+  if(!fileInput) return;
+  urlInput.addEventListener("input", e=>{ if(e.target.value) preview.src = e.target.value; });
+  fileInput.addEventListener("change", e=>{
+    const file = e.target.files[0]; if(!file) return;
+    if(file.size > 500 * 1024){ toast("Photo 500 KB এর কম হতে হবে।","error"); return; }
+    const reader = new FileReader();
+    reader.onload = ev=>{ preview.src = ev.target.result; urlInput.value = ev.target.result; };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ================= STUDENTS ================= */
+let studentState = { search:"", cls:"", section:"", status:"", page:1, perPage:8 };
+
+async function renderStudents(){
+  const all = await studentService.list();
+  const filtered = all.filter(s=>{
+    if(studentState.search && !s.name.toLowerCase().includes(studentState.search.toLowerCase())
+      && !s.id.toLowerCase().includes(studentState.search.toLowerCase())) return false;
+    if(studentState.cls && s.class !== studentState.cls) return false;
+    if(studentState.section && s.section !== studentState.section) return false;
+    if(studentState.status && s.status !== studentState.status) return false;
+    return true;
+  });
+  const totalPages = Math.max(1, Math.ceil(filtered.length / studentState.perPage));
+  if(studentState.page > totalPages) studentState.page = totalPages;
+  const start = (studentState.page-1)*studentState.perPage;
+  const pageRows = filtered.slice(start, start+studentState.perPage);
+
+  $("#content").innerHTML = `
+    <div class="page-head">
+      <div><h1>Students</h1><p>${filtered.length} students found</p></div>
+      <div class="actions">
+        ${all.length ? `<button class="btn btn-danger" id="deleteAllStudentsBtn">🗑 Delete All</button>` : ""}
+        <button class="btn btn-primary" id="addStudentBtn">➕ Add Student</button>
+      </div>
+    </div>
+    ${filtered.length ? `
+    <div class="table-wrap">
+      <div class="toolbar">
+        <input type="search" id="stuSearch" placeholder="Search by name or ID…" value="${studentState.search}">
+        ${classFilterHtml(studentState.cls, "stuClass")}
+        <select id="stuSection"><option value="">All Sections</option>${SECTIONS.map(s=>`<option ${studentState.section===s?"selected":""}>${s}</option>`).join("")}</select>
+        <select id="stuStatus">
+          <option value="">All Status</option>
+          <option ${studentState.status==="Active"?"selected":""}>Active</option>
+          <option ${studentState.status==="Inactive"?"selected":""}>Inactive</option>
+        </select>
+      </div>
+      <table>
+        <thead><tr><th>Photo</th><th>ID</th><th>Admission No</th><th>Name</th><th>Roll</th><th>Class</th><th>Section</th><th>Guardian Phone</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${pageRows.map(s=>`
+            <tr>
+              <td><img class="photo-sm" src="${s.photo}" alt="" onerror="this.src='https://i.pravatar.cc/120?img=1'"></td>
+              <td>${s.id}</td><td>${s.admissionNo||"—"}</td>
+              <td><strong>${s.name}</strong><div style="font-size:11.5px;color:var(--muted)">${s.banglaName||""}</div></td>
+              <td>${s.roll||"—"}</td><td>${s.class||"—"}</td><td>${s.section||"—"}</td>
+              <td>${s.guardianPhone||"—"}</td>
+              <td><span class="badge ${s.status==="Active"?"badge-green":"badge-slate"}">${s.status||"—"}</span></td>
+              <td><div class="row-actions">
+                <button title="View" data-act="view" data-id="${s.id}">👁</button>
+                <button title="Edit" data-act="edit" data-id="${s.id}">✏️</button>
+                <button title="Report Card" data-act="rc" data-id="${s.id}">🏆</button>
+                <button class="d" title="Delete" data-act="del" data-id="${s.id}">🗑</button>
+                <button title="ID Card" data-act="id" data-id="${s.id}">🪪</button>
+              </div></td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+      <div class="pagination">
+        <div>Showing ${start+1}–${Math.min(start+studentState.perPage, filtered.length)} of ${filtered.length}</div>
+        <div class="pages">
+          <button class="page-btn" ${studentState.page===1?"disabled":""} data-page="${studentState.page-1}">‹ Prev</button>
+          ${Array.from({length: totalPages}).map((_,i)=>`<button class="page-btn ${studentState.page===i+1?"active":""}" data-page="${i+1}">${i+1}</button>`).join("")}
+          <button class="page-btn" ${studentState.page===totalPages?"disabled":""} data-page="${studentState.page+1}">Next ›</button>
+        </div>
+      </div>
+    </div>` : `
+    <div class="card card-pad">
+      <div class="empty">
+        <div style="font-size:48px;margin-bottom:12px">👥</div>
+        <h3 style="font-size:16px;margin-bottom:6px">No students yet</h3>
+        <p style="font-size:13px;margin-bottom:16px">Start by adding your first student.</p>
+        <button class="btn btn-primary" onclick="document.getElementById('addStudentBtn').click()">➕ Add First Student</button>
+      </div>
+    </div>`}
+  `;
+  if(filtered.length){
+    $("#stuSearch").addEventListener("input", e=>{ studentState.search = e.target.value; studentState.page = 1; renderStudents(); });
+    $("#stuClass").addEventListener("change", e=>{ studentState.cls = e.target.value; studentState.page = 1; renderStudents(); });
+    $("#stuSection").addEventListener("change", e=>{ studentState.section = e.target.value; studentState.page = 1; renderStudents(); });
+    $("#stuStatus").addEventListener("change", e=>{ studentState.status = e.target.value; studentState.page = 1; renderStudents(); });
+    $$(".page-btn").forEach(b=>b.addEventListener("click", ()=>{ if(!b.disabled){ studentState.page = Number(b.dataset.page); renderStudents(); }}));
+    $$("[data-act]").forEach(b=>b.addEventListener("click", ()=>handleStudentAction(b.dataset.act, b.dataset.id)));
+  }
+  $("#addStudentBtn").addEventListener("click", ()=>openStudentForm());
+  const delAllBtn = $("#deleteAllStudentsBtn");
+  if(delAllBtn){
+    delAllBtn.addEventListener("click", async ()=>{
+      const ok = await confirmBulkDelete({ count: all.length, itemName: "Students" });
+      if(!ok) return;
+      toast("Deleting from Firestore…","info");
+      try {
+        const { successCount, failCount } = await bulkDeleteCollection("students", all);
+        if(failCount === 0) toast(`${successCount} students deleted ✅`,"success");
+        else toast(`${successCount} deleted, ${failCount} failed ❌`,"error");
+      } catch(err){
+        console.error(err);
+        toast("Delete failed: " + err.message, "error");
+      }
+      renderStudents();
+    });
+  }
+}
+
+async function handleStudentAction(act, id){
+  if(act === "view") return openStudentProfile(id);
+  if(act === "edit") return openStudentForm(id);
+  if(act === "id")   return openStudentIdCard(id);
+  if(act === "rc")   return openReportCard(id);
+  if(act === "del"){
+    const ok = await confirmDialog({
+      title: "Delete Student?",
+      message: "এই student-কে permanently delete করা হবে।",
+      confirmText: "Delete Student"
+    });
+    if(!ok) return;
+    try {
+      const fees = await feeService.list();
+      const studentFees = fees.filter(f => f.studentId === id);
+      if(studentFees.length) await bulkDeleteCollection("fees", studentFees);
+      await studentService.remove(id);
+      toast("Student + related data deleted ✅","success");
+      renderStudents();
+    } catch(err){
+      console.error(err);
+      toast("Delete ব্যর্থ: " + err.message, "error");
+    }
+  }
+}
+
+function openStudentForm(id=null){
+  const isEdit = !!id;
+  const modal = document.createElement("div");
+  modal.className = "modal-bg";
+  modal.innerHTML = `
+    <div class="modal">
+      <div class="modal-head"><h3>${isEdit?"Edit Student":"Add New Student"}</h3><button class="icon-btn" data-close>✕</button></div>
+      <div class="modal-body">
+        <form id="studentForm" class="form-grid">
+          <div><label>Student ID</label><input name="id" required></div>
+          <div><label>Admission No</label><input name="admissionNo"></div>
+          <div><label>Roll</label><input name="roll"></div>
+          <div><label>Session</label><select name="session">${SESSIONS.map(x=>`<option>${x}</option>`).join("")}</select></div>
+          <div class="full"><label>Student Name (English)</label><input name="name" required></div>
+          <div class="full"><label>Student Name (বাংলা)</label><input name="banglaName"></div>
+          <div><label>Father's Name</label><input name="fatherName"></div>
+          <div><label>Mother's Name</label><input name="motherName"></div>
+          <div><label>Guardian Name</label><input name="guardianName"></div>
+          <div><label>Date of Birth</label><input name="dob" type="date"></div>
+          <div><label>Gender</label><select name="gender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+          <div><label>Blood Group</label><select name="bloodGroup">${["A+","A-","B+","B-","O+","O-","AB+","AB-"].map(x=>`<option>${x}</option>`).join("")}</select></div>
+          <div><label>Religion</label><select name="religion"><option>Islam</option><option>Hindu</option><option>Christian</option><option>Buddhist</option></select></div>
+          <div><label>Phone</label><input name="phone"></div>
+          <div><label>Guardian Phone</label><input name="guardianPhone"></div>
+          <div><label>Email</label><input name="email" type="email"></div>
+          <div><label>Class</label><div id="studentClassWrap">${classSelectHtml("", "class", "studentClassSelect")}</div></div>
+          <div><label>Section</label>${sectionSelectHtml("", "section", "studentSectionSelect")}</div>
+          <div><label>Shift</label><select name="shift"><option>Morning</option><option>Day</option><option>Evening</option></select></div>
+          <div><label>Admission Date</label><input name="admissionDate" type="date"></div>
+          <div><label>Birth Certificate No</label><input name="birthCertificateNo"></div>
+          <div><label>Previous School</label><input name="previousSchool"></div>
+          <div><label>Emergency Contact</label><input name="emergencyContact"></div>
+          <div class="full"><label>Present Address</label><input name="presentAddress"></div>
+          <div class="full"><label>Permanent Address</label><input name="permanentAddress"></div>
+          <div><label>Status</label><select name="status"><option>Active</option><option>Inactive</option></select></div>
+          ${photoPickerHtml("student")}
+        </form>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" data-close>Cancel</button>
+        <button class="btn btn-primary" id="saveStudent">${isEdit?"Update":"Save"}</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  const close = ()=>modal.remove();
+  $$("[data-close]", modal).forEach(b=>b.addEventListener("click", close));
+  modal.addEventListener("click", e=>{ if(e.target===modal) close(); });
+  bindPhotoPicker("student", modal);
+  (async ()=>{
+    if(isEdit){
+      const s = await studentService.get(id);
+      if(s){
+        const f = $("#studentForm", modal);
+        Object.keys(s).forEach(k=>{ const el = f.elements[k]; if(el) el.value = s[k] ?? ""; });
+        if(s.photo) $("#studentPhotoPreview", modal).src = s.photo;
+      }
+    }
+  })();
+  $("#saveStudent", modal).addEventListener("click", async ()=>{
+    const f = $("#studentForm", modal);
+    if(!f.reportValidity()) return;
+    const data = {};
+    [...f.elements].forEach(el=>{ if(el.name) data[el.name] = el.value; });
+    if(!data.photo) data.photo = `https://i.pravatar.cc/120?img=${Math.floor(Math.random()*70)+1}`;
+    try {
+      if(isEdit){ await studentService.update(id, data); toast("Student updated","success"); }
+      else { await studentService.create(data); toast("Student added","success"); }
+      close(); renderStudents();
+    } catch(err){ console.error(err); toast("Save ব্যর্থ: " + err.message, "error"); }
+  });
+}
+
+async function openStudentProfile(id){
+  const s = await studentService.get(id);
+  if(!s) return;
+  const modal = document.createElement("div");
+  modal.className = "modal-bg";
+  modal.innerHTML = `
+    <div class="modal">
+      <div class="modal-head"><h3>Student Profile</h3><button class="icon-btn" data-close>✕</button></div>
+      <div class="modal-body">
+        <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:20px">
+          <img src="${s.photo}" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--brand-light)">
+          <div>
+            <h2 style="font-size:20px">${s.name}</h2>
+            <div style="color:var(--muted);font-size:13px;margin-top:2px">${s.banglaName||""}</div>
+            <div style="color:var(--muted);font-size:13px;margin-top:4px">ID: ${s.id} · Roll: ${s.roll||"—"} · ${s.class||"—"} - ${s.section||"—"}</div>
+            <span class="badge ${s.status==="Active"?"badge-green":"badge-slate"}" style="margin-top:6px">${s.status||"—"}</span>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div><strong style="font-size:12px;color:var(--muted)">Admission No</strong><div>${s.admissionNo||"—"}</div></div>
+          <div><strong style="font-size:12px;color:var(--muted)">Session</strong><div>${s.session||"—"}</div></div>
+          <div><strong style="font-size:12px;color:var(--muted)">Father</strong><div>${s.fatherName||"—"}</div></div>
+          <div><strong style="font-size:12px;color:var(--muted)">Mother</strong><div>${s.motherName||"—"}</div></div>
+          <div><strong style="font-size:12px;color:var(--muted)">Guardian</strong><div>${s.guardianName||"—"}</div></div>
+          <div><strong style="font-size:12px;color:var(--muted)">Guardian Phone</strong><div>${s.guardianPhone||"—"}</div></div>
+          <div><strong style="font-size:12px;color:var(--muted)">DOB</strong><div>${s.dob||"—"}</div></div>
+          <div><strong style="font-size:12px;color:var(--muted)">Gender</strong><div>${s.gender||"—"}</div></div>
+          <div><strong style="font-size:12px;color:var(--muted)">Blood Group</strong><div>${s.bloodGroup||"—"}</div></div>
+          <div><strong style="font-size:12px;color:var(--muted)">Religion</strong><div>${s.religion||"—"}</div></div>
+          <div class="full"><strong style="font-size:12px;color:var(--muted)">Present Address</strong><div>${s.presentAddress||"—"}</div></div>
+          <div class="full"><strong style="font-size:12px;color:var(--muted)">Permanent Address</strong><div>${s.permanentAddress||"—"}</div></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" id="printProfile">🖨 Print Profile</button>
+        <button class="btn btn-primary" data-close>Close</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  $$("[data-close]", modal).forEach(b=>b.addEventListener("click", ()=>modal.remove()));
+  $("#printProfile", modal).addEventListener("click", ()=>window.print());
+}
+
+/* Student ID card */
+async function openStudentIdCard(id){
+  const s = await studentService.get(id);
+  if(!s) return;
+  const settings = getSettings();
+  const w = window.open("", "_blank");
+  const cardCss = `
+    @page{size:A4;margin:10mm}
+    *{box-sizing:border-box}
+    body{font-family:'Inter','Hind Siliguri',sans-serif;margin:0;padding:10mm;background:#fff;color:#0f172a}
+    .id-sheet{display:flex;gap:6mm;justify-content:center;align-items:flex-start;flex-wrap:wrap;page-break-inside:avoid}
+    .id-card{width:85mm;height:54mm;border-radius:4mm;overflow:hidden;box-shadow:0 2mm 6mm rgba(0,0,0,.12);background:#fff;display:flex;flex-direction:column}
+    .head{background:linear-gradient(135deg,#1e40af,#1d4ed8);color:#fff;padding:2.5mm 3mm;display:flex;gap:2mm;align-items:center;flex-shrink:0}
+    .logo{width:9mm;height:9mm;border-radius:2mm;background:#fff;color:#1d4ed8;display:grid;place-items:center;font-weight:700;font-size:9px;overflow:hidden;flex-shrink:0}
+    .logo img{width:100%;height:100%;object-fit:contain;padding:0.5mm}
+    .head h2{font-size:9.5px;font-weight:700;line-height:1.15;margin:0}
+    .head .sub{font-size:6.5px;opacity:.92;line-height:1.2}
+    .body{padding:2.5mm 3mm;display:grid;grid-template-columns:14mm 1fr;gap:3mm;flex:1;min-height:0}
+    .body img.photo{width:14mm;height:17mm;border-radius:1.5mm;object-fit:cover;border:0.5mm solid #1d4ed8;background:#f8fafc}
+    .info{font-size:7px;line-height:1.45}
+    .info div{display:flex;gap:1mm;margin-bottom:0.4mm}
+    .info .k{color:#64748b;min-width:12mm}
+    .info .v{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .foot{background:#f1f5f9;padding:1.5mm 3mm;font-size:6px;color:#475569;text-align:center;border-top:0.3mm solid #e2e8f0;flex-shrink:0}
+    .id-card.back .head{background:linear-gradient(135deg,#065f46,#059669)}
+    .id-card.back .logo{color:#065f46}
+    .back-body{padding:2.5mm 3mm;font-size:6.5px;line-height:1.5;color:#334155;flex:1;min-height:0;overflow:hidden}
+    .back-body h3{font-size:7.5px;color:#065f46;margin:0 0 1mm;font-weight:700}
+    .back-body .row{display:flex;gap:1mm;margin-bottom:0.6mm}
+    .back-body .k{color:#64748b;min-width:16mm}
+    .back-body .v{font-weight:600;color:#0f172a}
+    .back-body ul{margin:0;padding-left:3mm}
+    .back-body li{margin-bottom:0.4mm}
+    .sig-line{margin-top:2mm;display:flex;justify-content:space-between;font-size:6px;color:#64748b}
+    .sig-line .s{border-top:0.3mm solid #475569;padding-top:0.5mm;min-width:20mm;text-align:center}
+  `;
+  const front = `
+    <div class="id-card">
+      <div class="head">
+        <div class="logo">${getLogoHtml()}</div>
+        <div>
+          <h2>${settings.name||"NABIL ACADEMY"}</h2>
+          <div class="sub">${settings.address||""} · ${settings.phone||""}</div>
+        </div>
+      </div>
+      <div class="body">
+        <img class="photo" src="${s.photo}" onerror="this.src='https://i.pravatar.cc/120?img=1'">
+        <div class="info">
+          <div><span class="k">Name:</span><span class="v">${s.name}</span></div>
+          <div><span class="k">ID:</span><span class="v">${s.id}</span></div>
+          <div><span class="k">Roll:</span><span class="v">${s.roll||"—"}</span></div>
+          <div><span class="k">Class:</span><span class="v">${s.class||"—"} - ${s.section||"—"}</span></div>
+          <div><span class="k">Session:</span><span class="v">${s.session||"—"}</span></div>
+          <div><span class="k">Guardian:</span><span class="v">${s.guardianPhone||"—"}</span></div>
+        </div>
+      </div>
+      <div class="foot">Front · Property of ${settings.name||"Nabil Academy"}</div>
+    </div>
+  `;
+  const back = `
+    <div class="id-card back">
+      <div class="head">
+        <div class="logo">${getLogoHtml()}</div>
+        <div><h2>${settings.name||"NABIL ACADEMY"}</h2><div class="sub">Student Identity Card — Back</div></div>
+      </div>
+      <div class="back-body">
+        <h3>Emergency &amp; Personal</h3>
+        <div class="row"><span class="k">Father:</span><span class="v">${s.fatherName||"—"}</span></div>
+        <div class="row"><span class="k">Mother:</span><span class="v">${s.motherName||"—"}</span></div>
+        <div class="row"><span class="k">Blood Group:</span><span class="v">${s.bloodGroup||"—"}</span></div>
+        <div class="row"><span class="k">DOB:</span><span class="v">${s.dob||"—"}</span></div>
+        <div class="row"><span class="k">Emergency:</span><span class="v">${s.emergencyContact||s.guardianPhone||"—"}</span></div>
+        <div class="row"><span class="k">Address:</span><span class="v" style="white-space:normal">${s.presentAddress||"—"}</span></div>
+        <h3 style="margin-top:1.5mm">Rules</h3>
+        <ul>
+          <li>This card must be carried at all times.</li>
+          <li>Non-transferable; loss must be reported.</li>
+          <li>If found, please return to the school office.</li>
+        </ul>
+        <div class="sig-line">
+          <div class="s">Student Sign</div>
+          <div class="s">Principal</div>
+        </div>
+      </div>
+      <div class="foot">Back · ${settings.phone||""}</div>
+    </div>
+  `;
+  w.document.write(`
+    <html><head><title>ID Card - ${s.name}</title>
+    <style>${cardCss}</style></head><body>
+      <div class="id-sheet">${front}${back}</div>
+      <script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script>
+    </body></html>
+  `);
+  w.document.close();
+}
+
+/* ================= TEACHERS ================= */
+async function renderTeachers(){
+  const all = await teacherService.list();
+  $("#content").innerHTML = `
+    <div class="page-head">
+      <div><h1>Teachers</h1><p>${all.length} teachers</p></div>
+      <div class="actions">
+        ${all.length ? `<button class="btn btn-danger" id="deleteAllTeachersBtn">🗑 Delete All</button>` : ""}
+        <button class="btn btn-primary" id="addTeacherBtn">➕ Add Teacher</button>
+      </div>
+    </div>
+    ${all.length ? `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Photo</th><th>ID</th><th>Name</th><th>Designation</th><th>Subject</th><th>Phone</th><th>Salary</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${all.map(t=>`
+            <tr>
+              <td><img class="photo-sm" src="${t.photo}" onerror="this.src='https://i.pravatar.cc/120?img=20'"></td>
+              <td>${t.id}</td><td><strong>${t.name}</strong></td>
+              <td>${t.designation||"—"}</td><td>${t.subject||"—"}</td>
+              <td>${t.phone||"—"}</td><td>${t.salary?formatBDT(t.salary):"—"}</td>
+              <td><span class="badge badge-green">${t.status||"Active"}</span></td>
+              <td><div class="row-actions">
+                <button title="View" data-tact="view" data-id="${t.id}">👁</button>
+                <button title="Edit" data-tact="edit" data-id="${t.id}">✏️</button>
+                <button title="ID Card" data-tact="id" data-id="${t.id}">🪪</button>
+                <button class="d" title="Delete" data-tact="del" data-id="${t.id}">🗑</button>
+              </div></td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>` : `
+    <div class="card card-pad">
+      <div class="empty">
+        <div style="font-size:48px;margin-bottom:12px">🎓</div>
+        <h3 style="font-size:16px;margin-bottom:6px">No teachers yet</h3>
+        <button class="btn btn-primary" onclick="document.getElementById('addTeacherBtn').click()">➕ Add Teacher</button>
+      </div>
+    </div>`}
+  `;
+  $("#addTeacherBtn").addEventListener("click", ()=>openTeacherForm());
+  $$("[data-tact]").forEach(b=>b.addEventListener("click", ()=>handleTeacherAction(b.dataset.tact, b.dataset.id)));
+  const delAll = $("#deleteAllTeachersBtn");
+  if(delAll){
+    delAll.addEventListener("click", async ()=>{
+      const ok = await confirmBulkDelete({ count: all.length, itemName: "Teachers" });
+      if(!ok) return;
+      try {
+        const { successCount, failCount } = await bulkDeleteCollection("teachers", all);
+        toast(failCount === 0 ? `${successCount} teachers deleted ✅` : `${successCount} deleted, ${failCount} failed ❌`, failCount === 0 ? "success" : "error");
+      } catch(err){ toast("Delete failed: " + err.message, "error"); }
+      renderTeachers();
+    });
+  }
+}
+async function handleTeacherAction(act, id){
+  if(act === "view") return openTeacherProfile(id);
+  if(act === "edit") return openTeacherForm(id);
+  if(act === "id")   return openTeacherIdCard(id);
+  if(act === "del"){
+    const ok = await confirmDialog({ title: "Delete Teacher?", message: "এই teacher-এর সব তথ্য permanently delete হবে।", confirmText: "Delete Teacher" });
+    if(!ok) return;
+    try { await teacherService.remove(id); toast("Teacher deleted ✅","success"); renderTeachers(); }
+    catch(err){ toast("Delete ব্যর্থ: " + err.message, "error"); }
+  }
+}
+function openTeacherForm(id=null){
+  const isEdit = !!id;
+  const modal = document.createElement("div");
+  modal.className = "modal-bg";
+  modal.innerHTML = `
+    <div class="modal">
+      <div class="modal-head"><h3>${isEdit?"Edit Teacher":"Add Teacher"}</h3><button class="icon-btn" data-close>✕</button></div>
+      <div class="modal-body">
+        <form id="teacherForm" class="form-grid">
+          <div><label>Teacher ID</label><input name="id" required></div>
+          <div><label>Name</label><input name="name" required></div>
+          <div><label>Bangla Name</label><input name="banglaName"></div>
+          <div><label>Father's Name</label><input name="fatherName"></div>
+          <div><label>Mother's Name</label><input name="motherName"></div>
+          <div><label>Date of Birth</label><input name="dob" type="date"></div>
+          <div><label>Gender</label><select name="gender"><option>Male</option><option>Female</option></select></div>
+          <div><label>Phone</label><input name="phone"></div>
+          <div><label>Email</label><input name="email" type="email"></div>
+          <div class="full"><label>Address</label><input name="address"></div>
+          <div><label>Qualification</label><input name="qualification"></div>
+          <div><label>Designation</label>
+            <select name="designation">
+              <option>Assistant Teacher</option><option>Senior Teacher</option>
+              <option>Lecturer</option><option>Assistant Professor</option>
+              <option>Associate Professor</option><option>Professor</option>
+              <option>Head of Dept</option><option>Head Teacher</option>
+            </select>
+          </div>
+          <div><label>Subject</label>
+            <select name="subject">${ALL_SUBJECTS.map(x=>`<option>${x}</option>`).join("")}</select>
+          </div>
+          <div><label>Joining Date</label><input name="joiningDate" type="date"></div>
+          <div><label>NID</label><input name="nid"></div>
+          <div><label>Salary</label><input name="salary" type="number"></div>
+          <div><label>Status</label><select name="status"><option>Active</option><option>Inactive</option></select></div>
+          ${photoPickerHtml("teacher")}
+        </form>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" data-close>Cancel</button>
+        <button class="btn btn-primary" id="saveTeacher">${isEdit?"Update":"Save"}</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  const close = ()=>modal.remove();
+  $$("[data-close]", modal).forEach(b=>b.addEventListener("click", close));
+  modal.addEventListener("click", e=>{ if(e.target===modal) close(); });
+  bindPhotoPicker("teacher", modal);
+  (async ()=>{
+    if(isEdit){
+      const t = await teacherService.get(id);
+      if(t){
+        const f = $("#teacherForm", modal);
+        Object.keys(t).forEach(k=>{ const el = f.elements[k]; if(el) el.value = t[k] ?? ""; });
+        if(t.photo) $("#teacherPhotoPreview", modal).src = t.photo;
+      }
+    }
+  })();
+  $("#saveTeacher", modal).addEventListener("click", async ()=>{
+    const f = $("#teacherForm", modal);
+    if(!f.reportValidity()) return;
+    const data = {};
+    [...f.elements].forEach(el=>{ if(el.name) data[el.name] = el.value; });
+    data.salary = Number(data.salary||0);
+    if(!data.photo) data.photo = `https://i.pravatar.cc/120?img=${Math.floor(Math.random()*70)+20}`;
+    try {
+      if(isEdit){ await teacherService.update(id, data); toast("Teacher updated","success"); }
+      else { await teacherService.create(data); toast("Teacher added","success"); }
+      close(); renderTeachers();
+    } catch(err){ toast("Save ব্যর্থ: " + err.message, "error"); }
+  });
+}
+async function openTeacherProfile(id){
+  const t = await teacherService.get(id);
+  if(!t) return;
+  const modal = document.createElement("div");
+  modal.className = "modal-bg";
+  modal.innerHTML = `
+    <div class="modal">
+      <div class="modal-head"><h3>Teacher Profile</h3><button class="icon-btn" data-close>✕</button></div>
+      <div class="modal-body">
+        <div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:20px">
+          <img src="${t.photo}" style="width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid var(--brand-light)">
+          <div><h2 style="font-size:20px">${t.name}</h2>
+            <div style="color:var(--muted);font-size:13px;margin-top:2px">${t.designation||"—"} · ${t.subject||"—"}</div>
+            <div style="color:var(--muted);font-size:13px;margin-top:4px">ID: ${t.id}</div>
+            <span class="badge badge-green" style="margin-top:6px">${t.status||"Active"}</span>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div><strong style="font-size:12px;color:var(--muted)">Phone</strong><div>${t.phone||"—"}</div></div>
+          <div><strong style="font-size:12px;color:var(--muted)">Email</strong><div>${t.email||"—"}</div></div>
+          <div><strong style="font-size:12px;color:var(--muted)">Qualification</strong><div>${t.qualification||"—"}</div></div>
+          <div><strong style="font-size:12px;color:var(--muted)">Joining Date</strong><div>${t.joiningDate||"—"}</div></div>
+          <div><strong style="font-size:12px;color:var(--muted)">Salary</strong><div>${t.salary?formatBDT(t.salary):"—"}</div></div>
+          <div><strong style="font-size:12px;color:var(--muted)">NID</strong><div>${t.nid||"—"}</div></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" id="tIdBtn">🪪 ID Card</button>
+        <button class="btn btn-primary" data-close>Close</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  $$("[data-close]", modal).forEach(b=>b.addEventListener("click", ()=>modal.remove()));
+  $("#tIdBtn", modal).addEventListener("click", ()=>openTeacherIdCard(id));
+}
+
+/* Teacher ID card */
+async function openTeacherIdCard(id){
+  const t = await teacherService.get(id);
+  if(!t) return;
+  const settings = getSettings();
+  const w = window.open("", "_blank");
+  const cardCss = `
+    @page{size:A4;margin:10mm}
+    *{box-sizing:border-box}
+    body{font-family:'Inter','Hind Siliguri',sans-serif;margin:0;padding:10mm;background:#fff;color:#0f172a}
+    .id-sheet{display:flex;gap:6mm;justify-content:center;align-items:flex-start;flex-wrap:wrap;page-break-inside:avoid}
+    .id-card{width:85mm;height:54mm;border-radius:4mm;overflow:hidden;box-shadow:0 2mm 6mm rgba(0,0,0,.12);background:#fff;display:flex;flex-direction:column}
+    .head{background:linear-gradient(135deg,#065f46,#059669);color:#fff;padding:2.5mm 3mm;display:flex;gap:2mm;align-items:center;flex-shrink:0}
+    .logo{width:9mm;height:9mm;border-radius:2mm;background:#fff;color:#065f46;display:grid;place-items:center;font-weight:700;font-size:9px;overflow:hidden;flex-shrink:0}
+    .logo img{width:100%;height:100%;object-fit:contain;padding:0.5mm}
+    .head h2{font-size:9.5px;font-weight:700;line-height:1.15;margin:0}
+    .head .sub{font-size:6.5px;opacity:.92}
+    .body{padding:2.5mm 3mm;display:grid;grid-template-columns:14mm 1fr;gap:3mm;flex:1;min-height:0}
+    .body img.photo{width:14mm;height:17mm;border-radius:1.5mm;object-fit:cover;border:0.5mm solid #059669;background:#f8fafc}
+    .info{font-size:7px;line-height:1.45}
+    .info div{display:flex;gap:1mm;margin-bottom:0.4mm}
+    .info .k{color:#64748b;min-width:12mm}
+    .info .v{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .foot{background:#f1f5f9;padding:1.5mm 3mm;font-size:6px;color:#475569;text-align:center;border-top:0.3mm solid #e2e8f0;flex-shrink:0}
+    .id-card.back .head{background:linear-gradient(135deg,#1e40af,#1d4ed8)}
+    .id-card.back .logo{color:#1d4ed8}
+    .back-body{padding:2.5mm 3mm;font-size:6.5px;line-height:1.5;color:#334155;flex:1;min-height:0;overflow:hidden}
+    .back-body h3{font-size:7.5px;color:#1e40af;margin:0 0 1mm;font-weight:700}
+    .back-body .row{display:flex;gap:1mm;margin-bottom:0.6mm}
+    .back-body .k{color:#64748b;min-width:16mm}
+    .back-body .v{font-weight:600;color:#0f172a}
+    .back-body ul{margin:0;padding-left:3mm}
+    .back-body li{margin-bottom:0.4mm}
+    .sig-line{margin-top:2mm;display:flex;justify-content:space-between;font-size:6px;color:#64748b}
+    .sig-line .s{border-top:0.3mm solid #475569;padding-top:0.5mm;min-width:20mm;text-align:center}
+  `;
+  const front = `
+    <div class="id-card">
+      <div class="head">
+        <div class="logo">${getLogoHtml()}</div>
+        <div><h2>${settings.name||"NABIL ACADEMY"}</h2>
+          <div class="sub">${settings.address||""} · ${settings.phone||""}</div></div>
+      </div>
+      <div class="body">
+        <img class="photo" src="${t.photo}" onerror="this.src='https://i.pravatar.cc/120?img=20'">
+        <div class="info">
+          <div><span class="k">Name:</span><span class="v">${t.name}</span></div>
+          <div><span class="k">ID:</span><span class="v">${t.id}</span></div>
+          <div><span class="k">Designation:</span><span class="v">${t.designation||"—"}</span></div>
+          <div><span class="k">Subject:</span><span class="v">${t.subject||"—"}</span></div>
+          <div><span class="k">Phone:</span><span class="v">${t.phone||"—"}</span></div>
+          <div><span class="k">Joining:</span><span class="v">${t.joiningDate||"—"}</span></div>
+        </div>
+      </div>
+      <div class="foot">Front · Teacher Identity Card</div>
+    </div>
+  `;
+  const back = `
+    <div class="id-card back">
+      <div class="head">
+        <div class="logo">${getLogoHtml()}</div>
+        <div><h2>${settings.name||"NABIL ACADEMY"}</h2><div class="sub">Teacher Identity Card — Back</div></div>
+      </div>
+      <div class="back-body">
+        <h3>Details</h3>
+        <div class="row"><span class="k">Email:</span><span class="v">${t.email||"—"}</span></div>
+        <div class="row"><span class="k">Qualification:</span><span class="v">${t.qualification||"—"}</span></div>
+        <div class="row"><span class="k">NID:</span><span class="v">${t.nid||"—"}</span></div>
+        <div class="row"><span class="k">Blood:</span><span class="v">${t.bloodGroup||"—"}</span></div>
+        <div class="row"><span class="k">Address:</span><span class="v" style="white-space:normal">${t.address||"—"}</span></div>
+        <h3 style="margin-top:1.5mm">Rules</h3>
+        <ul>
+          <li>Card is non-transferable.</li>
+          <li>Report loss to administration immediately.</li>
+          <li>If found, return to the school office.</li>
+        </ul>
+        <div class="sig-line">
+          <div class="s">Teacher Sign</div>
+          <div class="s">Principal</div>
+        </div>
+      </div>
+      <div class="foot">Back · ${settings.phone||""}</div>
+    </div>
+  `;
+  w.document.write(`
+    <html><head><title>Teacher ID - ${t.name}</title>
+    <style>${cardCss}</style></head><body>
+      <div class="id-sheet">${front}${back}</div>
+      <script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script>
+    </body></html>
+  `);
+  w.document.close();
+}
+
+/* ================= STAFF ================= */
+async function renderStaff(){
+  const all = await staffService.list();
+  $("#content").innerHTML = `
+    <div class="page-head">
+      <div><h1>Staff</h1><p>${all.length} staff members</p></div>
+      <div class="actions">
+        ${all.length ? `<button class="btn btn-danger" id="deleteAllStaffBtn">🗑 Delete All</button>` : ""}
+        <button class="btn btn-primary" id="addStaffBtn">➕ Add Staff</button>
+      </div>
+    </div>
+    ${all.length ? `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Photo</th><th>ID</th><th>Name</th><th>Designation</th><th>Phone</th><th>Salary</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${all.map(s=>`
+            <tr>
+              <td><img class="photo-sm" src="${s.photo}" onerror="this.src='https://i.pravatar.cc/120?img=30'"></td>
+              <td>${s.id}</td><td><strong>${s.name}</strong></td>
+              <td>${s.designation||"—"}</td><td>${s.phone||"—"}</td>
+              <td>${s.salary?formatBDT(s.salary):"—"}</td>
+              <td><span class="badge badge-green">${s.status||"Active"}</span></td>
+              <td><div class="row-actions">
+                <button title="Edit" data-sact="edit" data-id="${s.id}">✏️</button>
+                <button class="d" title="Delete" data-sact="del" data-id="${s.id}">🗑</button>
+              </div></td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>` : `
+    <div class="card card-pad">
+      <div class="empty">
+        <div style="font-size:48px;margin-bottom:12px">🧑‍💼</div>
+        <h3 style="font-size:16px;margin-bottom:6px">No staff yet</h3>
+        <button class="btn btn-primary" onclick="document.getElementById('addStaffBtn').click()">➕ Add Staff</button>
+      </div>
+    </div>`}
+  `;
+  $("#addStaffBtn").addEventListener("click", ()=>openStaffForm());
+  $$("[data-sact]").forEach(b=>b.addEventListener("click", async ()=>{
+    if(b.dataset.sact==="edit") return openStaffForm(b.dataset.id);
+    if(b.dataset.sact==="del"){
+      const ok = await confirmDialog({ title: "Delete Staff?", message: "এই staff member permanently delete হবে।", confirmText: "Delete Staff" });
+      if(!ok) return;
+      try { await staffService.remove(b.dataset.id); toast("Staff deleted ✅","success"); renderStaff(); }
+      catch(err){ toast("Delete ব্যর্থ: " + err.message, "error"); }
+    }
+  }));
+  const delAll = $("#deleteAllStaffBtn");
+  if(delAll){
+    delAll.addEventListener("click", async ()=>{
+      const ok = await confirmBulkDelete({ count: all.length, itemName: "Staff Members" });
+      if(!ok) return;
+      try {
+        const { successCount, failCount } = await bulkDeleteCollection("staff", all);
+        toast(failCount === 0 ? `${successCount} staff deleted ✅` : `${successCount} deleted, ${failCount} failed ❌`, failCount === 0 ? "success" : "error");
+      } catch(err){ toast("Delete failed: " + err.message, "error"); }
+      renderStaff();
+    });
+  }
+}
+function openStaffForm(id=null){
+  const isEdit = !!id;
+  const modal = document.createElement("div");
+  modal.className = "modal-bg";
+  modal.innerHTML = `
+    <div class="modal">
+      <div class="modal-head"><h3>${isEdit?"Edit Staff":"Add Staff"}</h3><button class="icon-btn" data-close>✕</button></div>
+      <div class="modal-body">
+        <form id="staffForm" class="form-grid">
+          <div><label>Staff ID</label><input name="id" required></div>
+          <div><label>Name</label><input name="name" required></div>
+          <div><label>Designation</label>
+            <select name="designation">
+              <option>Accountant</option><option>Librarian</option><option>Guard</option>
+              <option>Cleaner</option><option>Office Assistant</option>
+              <option>Lab Assistant</option><option>Peon</option><option>Other</option>
+            </select>
+          </div>
+          <div><label>Phone</label><input name="phone"></div>
+          <div><label>Email</label><input name="email" type="email"></div>
+          <div class="full"><label>Address</label><input name="address"></div>
+          <div><label>Joining Date</label><input name="joiningDate" type="date"></div>
+          <div><label>Salary</label><input name="salary" type="number"></div>
+          <div><label>Status</label><select name="status"><option>Active</option><option>Inactive</option></select></div>
+          ${photoPickerHtml("staff")}
+        </form>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" data-close>Cancel</button>
+        <button class="btn btn-primary" id="saveStaff">${isEdit?"Update":"Save"}</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  const close = ()=>modal.remove();
+  $$("[data-close]", modal).forEach(b=>b.addEventListener("click", close));
+  modal.addEventListener("click", e=>{ if(e.target===modal) close(); });
+  bindPhotoPicker("staff", modal);
+  (async ()=>{
+    if(isEdit){
+      const s = await staffService.get(id);
+      if(s){
+        const f = $("#staffForm", modal);
+        Object.keys(s).forEach(k=>{ const el = f.elements[k]; if(el) el.value = s[k] ?? ""; });
+        if(s.photo) $("#staffPhotoPreview", modal).src = s.photo;
+      }
+    }
+  })();
+  $("#saveStaff", modal).addEventListener("click", async ()=>{
+    const f = $("#staffForm", modal);
+    if(!f.reportValidity()) return;
+    const data = {};
+    [...f.elements].forEach(el=>{ if(el.name) data[el.name] = el.value; });
+    data.salary = Number(data.salary||0);
+    if(!data.photo) data.photo = `https://i.pravatar.cc/120?img=${Math.floor(Math.random()*70)+30}`;
+    try {
+      if(isEdit){ await staffService.update(id, data); toast("Staff updated","success"); }
+      else { await staffService.create(data); toast("Staff added","success"); }
+      close(); renderStaff();
+    } catch(err){ toast("Save ব্যর্থ: " + err.message, "error"); }
+  });
+}
+
+/* ================= CLASSES ================= */
+async function renderClasses(){
+  const classes = await classService.list();
+  const students = await studentService.list();
+  $("#content").innerHTML = `
+    <div class="page-head">
+      <div><h1>Classes</h1><p>${classes.length} classes</p></div>
+      <div class="actions"><button class="btn btn-primary" id="addClassBtn">➕ Add Class</button></div>
+    </div>
+    ${classes.length ? `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Class Name</th><th>Sections</th><th>Type</th><th>Shift</th><th>Session</th><th>Room</th><th>Students</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${classes.map(c=>{
+            const count = students.filter(s=>s.class===c.name).length;
+            const type = c.type || institutionOf(c.name);
+            const typeLabel = INSTITUTION_TYPES[type] ? INSTITUTION_TYPES[type].label : "🏫 School";
+            return `<tr>
+              <td>${c.id}</td><td><strong>${c.name}</strong></td>
+              <td>${(c.sections||[]).join(", ")||"—"}</td>
+              <td>${typeLabel}</td>
+              <td>${c.shift||"—"}</td><td>${c.session||"—"}</td>
+              <td>${c.room||"—"}</td><td>${count}</td>
+              <td><div class="row-actions">
+                <button title="Edit" data-cact="edit" data-id="${c.id}">✏️</button>
+                <button class="d" title="Delete" data-cact="del" data-id="${c.id}">🗑</button>
+              </div></td>
+            </tr>`;
+          }).join("")}
+        </tbody>
+      </table>
+    </div>` : `
+    <div class="card card-pad">
+      <div class="empty">
+        <div style="font-size:48px;margin-bottom:12px">🏫</div>
+        <h3 style="font-size:16px;margin-bottom:6px">No classes yet</h3>
+        <p style="font-size:13px;margin-bottom:16px">Add School / College / University classes here.</p>
+        <button class="btn btn-primary" onclick="document.getElementById('addClassBtn').click()">➕ Add Class</button>
+      </div>
+    </div>`}
+  `;
+  $("#addClassBtn").addEventListener("click", ()=>openClassForm());
+  $$("[data-cact]").forEach(b=>b.addEventListener("click", async ()=>{
+    if(b.dataset.cact==="edit") return openClassForm(b.dataset.id);
+    if(b.dataset.cact==="del"){
+      const ok = await confirmDialog({ title: "Delete Class?", message: "এই class permanently delete হবে।", confirmText: "Delete Class" });
+      if(!ok) return;
+      try { await classService.remove(b.dataset.id); toast("Class deleted ✅","success"); renderClasses(); }
+      catch(err){ toast("Delete ব্যর্থ: " + err.message, "error"); }
+    }
+  }));
+}
+function openClassForm(id=null){
+  const isEdit = !!id;
+  const modal = document.createElement("div");
+  modal.className = "modal-bg";
+  modal.innerHTML = `
+    <div class="modal">
+      <div class="modal-head"><h3>${isEdit?"Edit Class":"Add Class"}</h3><button class="icon-btn" data-close>✕</button></div>
+      <div class="modal-body">
+        <form id="classForm" class="form-grid">
+          <div><label>Class ID</label><input name="id" required></div>
+          <div><label>Class Name</label><input name="name" required placeholder="e.g. Class 5, HSC 1st Year, Semester 3"></div>
+          <div class="full"><label>Sections (comma-separated, A-M)</label><input name="sectionsStr" placeholder="A,B,C" value="A,B"></div>
+          <div><label>Shift</label><select name="shift"><option>Morning</option><option>Day</option><option>Evening</option></select></div>
+          <div><label>Session</label><select name="session">${SESSIONS.map(s=>`<option>${s}</option>`).join("")}</select></div>
+          <div><label>Room</label><input name="room"></div>
+        </form>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" data-close>Cancel</button>
+        <button class="btn btn-primary" id="saveClass">${isEdit?"Update":"Save"}</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  const close = ()=>modal.remove();
+  $$("[data-close]", modal).forEach(b=>b.addEventListener("click", close));
+  modal.addEventListener("click", e=>{ if(e.target===modal) close(); });
+  (async ()=>{
+    if(isEdit){
+      const c = await classService.get(id);
+      if(c){
+        const f = $("#classForm", modal);
+        Object.keys(c).forEach(k=>{ const el = f.elements[k]; if(el) el.value = c[k] ?? ""; });
+        f.elements.sectionsStr.value = (c.sections||[]).join(",");
+      }
+    }
+  })();
+  $("#saveClass", modal).addEventListener("click", async ()=>{
+    const f = $("#classForm", modal);
+    if(!f.reportValidity()) return;
+    const data = {
+      id: f.elements.id.value,
+      name: f.elements.name.value,
+      sections: f.elements.sectionsStr.value.split(",").map(x=>x.trim()).filter(Boolean),
+      shift: f.elements.shift.value,
+      session: f.elements.session.value,
+      room: f.elements.room.value,
+      type: institutionOf(f.elements.name.value)
+    };
+    try {
+      if(isEdit){ await classService.update(id, data); toast("Class updated","success"); }
+      else { await classService.create(data); toast("Class added","success"); }
+      close(); renderClasses();
+    } catch(err){ toast("Save ব্যর্থ: " + err.message, "error"); }
+  });
+}
+
+/* ================= SUBJECTS ================= */
+async function renderSubjects(){
+  const subjects = await subjectService.list();
+  $("#content").innerHTML = `
+    <div class="page-head">
+      <div><h1>Subjects</h1><p>${subjects.length} subjects</p></div>
+      <div class="actions"><button class="btn btn-primary" id="addSubjectBtn">➕ Add Subject</button></div>
+    </div>
+    ${subjects.length ? `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Code</th><th>Name</th><th>Class</th><th>Full Marks</th><th>Pass Marks</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${subjects.map(s=>`
+            <tr>
+              <td>${s.id}</td><td>${s.code||"—"}</td>
+              <td><strong>${s.name}</strong></td><td>${s.class||"—"}</td>
+              <td>${s.fullMarks||100}</td><td>${s.passMarks||33}</td>
+              <td><div class="row-actions">
+                <button title="Edit" data-subact="edit" data-id="${s.id}">✏️</button>
+                <button class="d" title="Delete" data-subact="del" data-id="${s.id}">🗑</button>
+              </div></td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>` : `
+    <div class="card card-pad">
+      <div class="empty">
+        <div style="font-size:48px;margin-bottom:12px">📚</div>
+        <h3 style="font-size:16px;margin-bottom:6px">No subjects yet</h3>
+        <button class="btn btn-primary" onclick="document.getElementById('addSubjectBtn').click()">➕ Add Subject</button>
+      </div>
+    </div>`}
+  `;
+  $("#addSubjectBtn").addEventListener("click", ()=>openSubjectForm());
+  $$("[data-subact]").forEach(b=>b.addEventListener("click", async ()=>{
+    if(b.dataset.subact==="edit") return openSubjectForm(b.dataset.id);
+    if(b.dataset.subact==="del"){
+      const ok = await confirmDialog({ title: "Delete Subject?", message: "এই subject permanently delete হবে।", confirmText: "Delete Subject" });
+      if(!ok) return;
+      try { await subjectService.remove(b.dataset.id); toast("Subject deleted ✅","success"); renderSubjects(); }
+      catch(err){ toast("Delete ব্যর্থ: " + err.message, "error"); }
+    }
+  }));
+}
+function openSubjectForm(id=null){
+  const isEdit = !!id;
+  const modal = document.createElement("div");
+  modal.className = "modal-bg";
+  modal.innerHTML = `
+    <div class="modal">
+      <div class="modal-head"><h3>${isEdit?"Edit Subject":"Add Subject"}</h3><button class="icon-btn" data-close>✕</button></div>
+      <div class="modal-body">
+        <form id="subjectForm" class="form-grid">
+          <div><label>Subject ID</label><input name="id" required></div>
+          <div><label>Code</label><input name="code"></div>
+          <div class="full"><label>Subject Name</label>
+            <input name="name" required list="subjectList">
+            <datalist id="subjectList">
+              ${ALL_SUBJECTS.map(s=>`<option value="${s}">`).join("")}
+            </datalist>
+          </div>
+          <div><label>Class</label>
+            <select name="class">
+              <option>All</option>
+              <optgroup label="🏫 School">
+                ${INSTITUTION_TYPES.school.classes.map(c=>`<option>${c}</option>`).join("")}
+              </optgroup>
+              <optgroup label="🎓 College">
+                ${INSTITUTION_TYPES.college.classes.map(c=>`<option>${c}</option>`).join("")}
+              </optgroup>
+              <optgroup label="🏛️ University">
+                ${INSTITUTION_TYPES.university.classes.map(c=>`<option>${c}</option>`).join("")}
+              </optgroup>
+            </select>
+          </div>
+          <div><label>Full Marks</label><input name="fullMarks" type="number" value="100"></div>
+          <div><label>Pass Marks</label><input name="passMarks" type="number" value="33"></div>
+        </form>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" data-close>Cancel</button>
+        <button class="btn btn-primary" id="saveSubject">${isEdit?"Update":"Save"}</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  const close = ()=>modal.remove();
+  $$("[data-close]", modal).forEach(b=>b.addEventListener("click", close));
+  modal.addEventListener("click", e=>{ if(e.target===modal) close(); });
+  (async ()=>{
+    if(isEdit){
+      const s = await subjectService.get(id);
+      if(s){
+        const f = $("#subjectForm", modal);
+        Object.keys(s).forEach(k=>{ const el = f.elements[k]; if(el) el.value = s[k] ?? ""; });
+      }
+    }
+  })();
+  $("#saveSubject", modal).addEventListener("click", async ()=>{
+    const f = $("#subjectForm", modal);
+    if(!f.reportValidity()) return;
+    const data = {};
+    [...f.elements].forEach(el=>{ if(el.name) data[el.name] = el.value; });
+    data.fullMarks = Number(data.fullMarks||100);
+    data.passMarks = Number(data.passMarks||33);
+    try {
+      if(isEdit){ await subjectService.update(id, data); toast("Subject updated","success"); }
+      else { await subjectService.create(data); toast("Subject added","success"); }
+      close(); renderSubjects();
+    } catch(err){ toast("Save ব্যর্থ: " + err.message, "error"); }
+  });
+}
+
+/* ================= MARKS ENTRY ================= */
+let marksState = { exam:"", cls:"", section:"", subject:"" };
+
+async function renderMarks(){
+  const exams = await examService.list();
+  const students = await studentService.list();
+  if(!students.length){
+    $("#content").innerHTML = `<div class="page-head"><div><h1>Marks Entry</h1></div></div>
+      <div class="card card-pad"><div class="empty">
+        <div style="font-size:48px;margin-bottom:12px">✍️</div>
+        <h3 style="font-size:16px;margin-bottom:6px">No students yet</h3>
+        <p style="font-size:13px">Add students first, then come back here.</p>
+      </div></div>`;
+    return;
+  }
+  $("#content").innerHTML = `
+    <div class="page-head">
+      <div><h1>Marks Entry</h1><p>Marks input → grades auto calculated</p></div>
+      <div class="actions"><button class="btn btn-success" id="saveMarksBtn">💾 Save Marks</button></div>
+    </div>
+    <div class="card card-pad" style="margin-bottom:20px">
+      <div class="form-grid" style="grid-template-columns:repeat(4,1fr)">
+        <div><label>Exam</label>
+          <select id="mkExam"><option value="">— Select —</option>
+            ${exams.map(e=>`<option value="${e.name}" ${marksState.exam===e.name?"selected":""}>${e.name}</option>`).join("")}
+          </select>
+        </div>
+        <div><label>Class</label>${classSelectHtml(marksState.cls, "", "mkClass")}</div>
+        <div><label>Section</label>
+          <select id="mkSection"><option value="">— Select —</option>
+            ${SECTIONS.map(s=>`<option ${marksState.section===s?"selected":""}>${s}</option>`).join("")}
+          </select>
+        </div>
+        <div><label>Subject</label>
+          <select id="mkSubject"><option value="">— Select Class first —</option></select>
+        </div>
+      </div>
+    </div>
+    <div id="marksArea"></div>
+  `;
+
+  function fillSubjects(){
+    const cls = marksState.cls;
+    const subs = cls ? subjectsOf(cls) : [];
+    const sel = $("#mkSubject");
+    if(!sel) return;
+    if(!cls){
+      sel.innerHTML = `<option value="">— Select Class first —</option>`;
+      marksState.subject = "";
+      return;
+    }
+    sel.innerHTML = `<option value="">— Select Subject —</option>` +
+      subs.map(s=>`<option ${marksState.subject===s?"selected":""}>${s}</option>`).join("");
+    if(marksState.subject && !subs.includes(marksState.subject)){
+      marksState.subject = "";
+      sel.value = "";
+    }
+  }
+  fillSubjects();
+
+  $("#mkExam").addEventListener("change", e=>{ marksState.exam = e.target.value; drawMarksTable(); });
+  $("#mkClass").addEventListener("change", e=>{
+    marksState.cls = e.target.value;
+    marksState.subject = "";
+    fillSubjects();
+    drawMarksTable();
+  });
+  $("#mkSection").addEventListener("change", e=>{ marksState.section = e.target.value; drawMarksTable(); });
+  $("#mkSubject").addEventListener("change", e=>{ marksState.subject = e.target.value; drawMarksTable(); });
+  $("#saveMarksBtn").addEventListener("click", saveMarks);
+
+  async function drawMarksTable(){
+    if(!marksState.exam || !marksState.cls || !marksState.section || !marksState.subject){
+      $("#marksArea").innerHTML = `<div class="card card-pad"><div class="empty">Select Exam, Class, Section and Subject to load students.</div></div>`;
+      return;
+    }
+    const filtered = students.filter(s=>s.class===marksState.cls && s.section===marksState.section);
+    if(!filtered.length){
+      $("#marksArea").innerHTML = `<div class="card card-pad"><div class="empty">No students in this class/section.</div></div>`;
+      return;
+    }
+    const allMarks = await marksService.list();
+    const existing = allMarks.find(m=>m.exam===marksState.exam && m.class===marksState.cls && m.section===marksState.section && m.subject===marksState.subject);
+    $("#marksArea").innerHTML = `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Roll</th><th>Student</th><th>Full</th>
+            <th>Written</th><th>MCQ</th><th>Practical</th><th>Viva</th>
+            <th>Total</th><th>%</th><th>Grade</th><th>GPA</th></tr></thead>
+          <tbody>
+            ${filtered.map(s=>{
+              const m = existing?.marks?.[s.id] || {written:0,mcq:0,practical:0,viva:0};
+              const total = (Number(m.written)||0)+(Number(m.mcq)||0)+(Number(m.practical)||0)+(Number(m.viva)||0);
+              const g = gradeFor(total);
+              const cls = g.grade==="A+"?"g-aplus":g.grade==="A"?"g-a":g.grade==="A-"?"g-a":g.grade==="B"?"g-b":g.grade==="C"?"g-c":"g-f";
+              return `<tr data-row="${s.id}">
+                <td>${s.roll||"—"}</td><td>${s.name}</td><td>100</td>
+                <td><input class="marks-input" data-field="written" data-id="${s.id}" value="${m.written||0}"></td>
+                <td><input class="marks-input" data-field="mcq" data-id="${s.id}" value="${m.mcq||0}"></td>
+                <td><input class="marks-input" data-field="practical" data-id="${s.id}" value="${m.practical||0}"></td>
+                <td><input class="marks-input" data-field="viva" data-id="${s.id}" value="${m.viva||0}"></td>
+                <td class="cell-total"><strong>${total}</strong></td>
+                <td class="cell-pct">${total}%</td>
+                <td class="cell-grade"><span class="grade-pill ${cls}">${g.grade}</span></td>
+                <td class="cell-gpa">${g.gpa.toFixed(2)}</td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+    $$(".marks-input").forEach(inp=>{
+      inp.addEventListener("input", e=>{
+        const v = Number(e.target.value);
+        if(isNaN(v) || v < 0 || v > 100) e.target.classList.add("err");
+        else e.target.classList.remove("err");
+        recalcRow(e.target.dataset.id);
+      });
+    });
+  }
+
+  function recalcRow(studentId){
+    const inputs = $$(`.marks-input[data-id="${studentId}"]`);
+    let total = 0;
+    inputs.forEach(i=>{ total += Number(i.value)||0; });
+    const row = $(`tr[data-row="${studentId}"]`);
+    if(!row) return;
+    const g = gradeFor(total);
+    const cls = g.grade==="A+"?"g-aplus":g.grade==="A"?"g-a":g.grade==="A-"?"g-a":g.grade==="B"?"g-b":g.grade==="C"?"g-c":"g-f";
+    $(".cell-total", row).innerHTML = `<strong>${total}</strong>`;
+    $(".cell-pct", row).textContent = `${total}%`;
+    $(".cell-grade", row).innerHTML = `<span class="grade-pill ${cls}">${g.grade}</span>`;
+    $(".cell-gpa", row).textContent = g.gpa.toFixed(2);
+  }
+
+  async function saveMarks(){
+    if(!marksState.exam || !marksState.cls || !marksState.section || !marksState.subject){
+      toast("Please select Exam, Class, Section and Subject","error"); return;
+    }
+    const marks = {};
+    let hasError = false;
+    $$(".marks-input").forEach(inp=>{
+      const v = Number(inp.value);
+      if(isNaN(v) || v < 0 || v > 100) hasError = true;
+      const sid = inp.dataset.id;
+      if(!marks[sid]) marks[sid] = {written:0,mcq:0,practical:0,viva:0};
+      marks[sid][inp.dataset.field] = v || 0;
+    });
+    if(hasError){ toast("Some marks are invalid (0–100)","error"); return; }
+    const all = await marksService.list();
+    const idx = all.findIndex(m=>m.exam===marksState.exam && m.class===marksState.cls && m.section===marksState.section && m.subject===marksState.subject);
+    const record = {
+      id: idx>=0 ? all[idx].id : `MK-${Date.now()}`,
+      exam: marksState.exam, class: marksState.cls, section: marksState.section, subject: marksState.subject,
+      session: "2026", marks
+    };
+    try {
+      if(idx>=0) await marksService.update(record.id, record);
+      else await marksService.create(record);
+      toast("Marks saved ✅","success");
+    } catch(err){ toast("Save ব্যর্থ: " + err.message, "error"); }
+  }
+  await drawMarksTable();
+}
+
+/* ================= RESULTS ================= */
+async function renderResults(){
+  const students = await studentService.list();
+  const marks = await marksService.list();
+  if(!students.length){
+    $("#content").innerHTML = `<div class="page-head"><div><h1>Results</h1></div></div>
+      <div class="card card-pad"><div class="empty">
+        <div style="font-size:48px;margin-bottom:12px">🏆</div>
+        <h3 style="font-size:16px;margin-bottom:6px">No students yet</h3>
+      </div></div>`;
+    return;
+  }
+  $("#content").innerHTML = `
+    <div class="page-head"><div><h1>Results</h1><p>Click 🏆 to print A4 report card</p></div></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Student</th><th>Roll</th><th>Class</th><th>Total</th><th>Average</th><th>GPA</th><th>Grade</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${students.slice(0,100).map(s=>{
+            const r = computeStudentResult(s.id, marks);
+            return `<tr>
+              <td>${s.name}</td><td>${s.roll||"—"}</td><td>${s.class||"—"}</td>
+              <td><strong>${r.total}</strong></td><td>${r.average.toFixed(2)}</td>
+              <td>${r.gpa.toFixed(2)}</td>
+              <td><span class="grade-pill ${r.gradeClass}">${r.grade}</span></td>
+              <td><span class="badge ${r.passed?"badge-green":"badge-red"}">${r.passed?"Pass":"Fail"}</span></td>
+              <td><div class="row-actions"><button title="Report Card" data-rc="${s.id}">🏆</button></div></td>
+            </tr>`;
+          }).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+  $$("[data-rc]").forEach(b=>b.addEventListener("click", ()=>openReportCard(b.dataset.rc)));
+}
+function computeStudentResult(studentId, marksAll){
+  const stuMarks = marksAll.map(m=>{
+    const raw = m.marks?.[studentId];
+    if(!raw) return null;
+    const total = (Number(raw.written)||0)+(Number(raw.mcq)||0)+(Number(raw.practical)||0)+(Number(raw.viva)||0);
+    return { subject: m.subject, obtained: total, full: 100 };
+  }).filter(Boolean);
+  if(!stuMarks.length){
+    return { subjects:[], total:0, average:0, gpa:0, grade:"—", gradeClass:"g-f", passed:false };
+  }
+  const total = stuMarks.reduce((a,x)=>a+x.obtained,0);
+  const avg = total/stuMarks.length;
+  const g = gradeFor(avg);
+  const gpa = stuMarks.reduce((a,x)=>a+gradeFor((x.obtained/x.full)*100).gpa, 0)/stuMarks.length;
+  return { subjects: stuMarks, total, average: avg, gpa, grade: g.grade,
+    gradeClass: g.grade==="A+"?"g-aplus":g.grade==="A"?"g-a":g.grade==="A-"?"g-a":g.grade==="B"?"g-b":g.grade==="C"?"g-c":"g-f",
+    passed: g.grade !== "F" };
+}
+async function openReportCard(studentId){
+  const s = await studentService.get(studentId);
+  if(!s) return;
+  const marksAll = await marksService.list();
+  const r = computeStudentResult(studentId, marksAll);
+  const subjects = r.subjects.length ? r.subjects : [];
+  const total = subjects.reduce((a,x)=>a+x.obtained,0);
+  const avg = subjects.length ? total/subjects.length : 0;
+  const g = gradeFor(avg);
+  const settings = getSettings();
+  const w = window.open("", "_blank");
+  w.document.write(`
+    <html><head><title>Report Card - ${s.name}</title>
+    <style>
+      @page{size:A4;margin:12mm}
+      body{font-family:'Inter','Hind Siliguri',sans-serif;color:#0f172a;padding:0;margin:0}
+      .rc-page{width:210mm;padding:12mm;background:#fff;box-sizing:border-box}
+      .rc-head{text-align:center;border-bottom:3px double #1d4ed8;padding-bottom:10px;margin-bottom:14px}
+      .rc-head .logo-box{width:70px;height:70px;margin:0 auto 8px;border-radius:12px;overflow:hidden;background:#fff;border:1px solid #e2e8f0;display:grid;place-items:center}
+      .rc-head .logo-box img{width:100%;height:100%;object-fit:contain;padding:3px}
+      .rc-head h1{color:#1e40af;font-size:22px;font-weight:700;margin:0}
+      .rc-head .addr{font-size:12px;color:#475569;margin-top:2px}
+      .rc-head .title{margin-top:8px;display:inline-block;background:#1d4ed8;color:#fff;padding:4px 18px;border-radius:20px;font-size:12.5px;font-weight:600;letter-spacing:.05em}
+      .rc-student{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;margin-bottom:14px;padding:12px;background:#f8fafc;border-radius:8px;position:relative}
+      .rc-student .r{display:flex;gap:6px}
+      .rc-student .k{color:#64748b;min-width:110px}
+      .rc-student .v{font-weight:600}
+      .photo-box{position:absolute;right:14px;top:14px;width:80px;height:96px;object-fit:cover;border:1.5px solid #1d4ed8;border-radius:6px}
+      .rc-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:12px}
+      .rc-table th,.rc-table td{border:1px solid #94a3b8;padding:6px 8px;text-align:center}
+      .rc-table th{background:#dbeafe;color:#1e40af;font-weight:600}
+      .rc-table td.sub{text-align:left}
+      .rc-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;font-size:12.5px;margin-bottom:20px}
+      .rc-summary .box{border:1px solid #94a3b8;border-radius:6px;padding:8px;text-align:center}
+      .rc-summary .box .l{font-size:11px;color:#64748b}
+      .rc-summary .box .v{font-weight:700;font-size:15px;margin-top:2px;color:#1e40af}
+      .rc-sign{display:flex;justify-content:space-between;margin-top:60px;font-size:12px}
+      .rc-sign .s{border-top:1px solid #475569;padding-top:3px;min-width:150px;text-align:center}
+    </style></head><body>
+      <div class="rc-page">
+        <div class="rc-head">
+          <div class="logo-box">${getLogoHtml()}</div>
+          <h1>${settings.name||"NABIL ACADEMY"}</h1>
+          <div class="addr">${settings.address||""} · Phone: ${settings.phone||""}</div>
+          <div class="title">ACADEMIC REPORT CARD</div>
+        </div>
+        <div class="rc-student">
+          <img class="photo-box" src="${s.photo}">
+          <div class="r"><span class="k">Student Name:</span><span class="v">${s.name}</span></div>
+          <div class="r"><span class="k">Student ID:</span><span class="v">${s.id}</span></div>
+          <div class="r"><span class="k">Roll:</span><span class="v">${s.roll||"—"}</span></div>
+          <div class="r"><span class="k">Class:</span><span class="v">${s.class||"—"}</span></div>
+          <div class="r"><span class="k">Section:</span><span class="v">${s.section||"—"}</span></div>
+          <div class="r"><span class="k">Session:</span><span class="v">${s.session||"—"}</span></div>
+          <div class="r"><span class="k">Father:</span><span class="v">${s.fatherName||"—"}</span></div>
+        </div>
+        <table class="rc-table">
+          <thead><tr><th>#</th><th>Subject</th><th>Full Marks</th><th>Obtained</th><th>Grade</th><th>GPA</th></tr></thead>
+          <tbody>
+            ${subjects.length ? subjects.map((x,i)=>{
+              const pct = (x.obtained/x.full)*100;
+              const gg = gradeFor(pct);
+              return `<tr><td>${i+1}</td><td class="sub">${x.subject}</td><td>${x.full}</td>
+                <td>${x.obtained}</td><td>${gg.grade}</td><td>${gg.gpa.toFixed(2)}</td></tr>`;
+            }).join("") : `<tr><td colspan="6" style="padding:20px;color:#94a3b8">No marks entered yet</td></tr>`}
+          </tbody>
+        </table>
+        <div class="rc-summary">
+          <div class="box"><div class="l">Total</div><div class="v">${total}</div></div>
+          <div class="box"><div class="l">Average</div><div class="v">${avg.toFixed(2)}</div></div>
+          <div class="box"><div class="l">GPA</div><div class="v">${g.gpa.toFixed(2)}</div></div>
+          <div class="box"><div class="l">Grade</div><div class="v">${g.grade}</div></div>
+        </div>
+        <div class="rc-sign">
+          <div class="s">Class Teacher</div>
+          <div class="s">${settings.headTeacher||"Head Teacher"}</div>
+        </div>
+      </div>
+      <script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script>
+    </body></html>
+  `);
+  w.document.close();
+}
+
+/* ================= ATTENDANCE ================= */
+async function renderAttendance(){
+  const students = await studentService.list();
+  if(!students.length){
+    $("#content").innerHTML = `<div class="page-head"><div><h1>Attendance</h1></div></div>
+      <div class="card card-pad"><div class="empty">
+        <div style="font-size:48px;margin-bottom:12px">✅</div>
+        <h3 style="font-size:16px;margin-bottom:6px">No students yet</h3>
+      </div></div>`;
+    return;
+  }
+  const rows = students.map(s=>({
+    id:s.id, name:s.name, roll:s.roll||"—", class:s.class||"—", section:s.section||"—",
+    status: "Present"
+  }));
+  $("#content").innerHTML = `
+    <div class="page-head">
+      <div><h1>Attendance</h1><p>Mark attendance for today</p></div>
+      <div class="actions">
+        <button class="btn btn-outline" id="allPresent">✅ All Present</button>
+        <button class="btn btn-success" id="saveAtt">💾 Save Attendance</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Roll</th><th>Name</th><th>Class</th><th>Status</th></tr></thead>
+        <tbody>
+          ${rows.map(r=>`
+            <tr>
+              <td>${r.roll}</td><td>${r.name}</td><td>${r.class} - ${r.section}</td>
+              <td><select data-att="${r.id}">
+                <option>Present</option><option>Absent</option>
+                <option>Late</option><option>Leave</option>
+              </select></td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+  $("#saveAtt").addEventListener("click", ()=>toast("Attendance saved (demo)","success"));
+  $("#allPresent").addEventListener("click", ()=>{ $$("[data-att]").forEach(s=>s.value="Present"); toast("Marked all present","success"); });
+}
+
+/* ================= EXAMS ================= */
+async function renderExams(){
+  const exams = await examService.list();
+  $("#content").innerHTML = `
+    <div class="page-head">
+      <div><h1>Exams</h1><p>${exams.length} exams</p></div>
+      <div class="actions"><button class="btn btn-primary" id="addExamBtn">➕ Add Exam</button></div>
+    </div>
+    ${exams.length ? `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Exam Name</th><th>Class</th><th>Type</th><th>Start</th><th>End</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          ${exams.map(e=>`
+            <tr>
+              <td>${e.id}</td><td><strong>${e.name}</strong></td>
+              <td>${e.class||"—"} - ${e.section||"—"}</td><td>${e.type||"—"}</td>
+              <td>${e.startDate||"—"}</td><td>${e.endDate||"—"}</td>
+              <td><span class="badge ${e.status==="Upcoming"?"badge-blue":"badge-green"}">${e.status||"—"}</span></td>
+              <td><div class="row-actions"><button class="d" data-exdel="${e.id}">🗑</button></div></td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>` : `
+    <div class="card card-pad">
+      <div class="empty">
+        <div style="font-size:48px;margin-bottom:12px">📝</div>
+        <h3 style="font-size:16px;margin-bottom:6px">No exams yet</h3>
+        <button class="btn btn-primary" onclick="document.getElementById('addExamBtn').click()">➕ Add Exam</button>
+      </div>
+    </div>`}
+  `;
+  $("#addExamBtn").addEventListener("click", openExamForm);
+  $$("[data-exdel]").forEach(b=>b.addEventListener("click", async ()=>{
+    const ok = await confirmDialog({ title: "Delete Exam?", message: "এই exam permanently delete হবে।", confirmText: "Delete Exam" });
+    if(!ok) return;
+    try { await examService.remove(b.dataset.exdel); toast("Exam deleted ✅","success"); renderExams(); }
+    catch(err){ toast("Delete ব্যর্থ: " + err.message, "error"); }
+  }));
+}
+function openExamForm(){
+  const modal = document.createElement("div");
+  modal.className = "modal-bg";
+  modal.innerHTML = `
+    <div class="modal">
+      <div class="modal-head"><h3>Add Exam</h3><button class="icon-btn" data-close>✕</button></div>
+      <div class="modal-body">
+        <form id="examForm" class="form-grid">
+          <div class="full"><label>Exam Name</label><input name="name" required placeholder="e.g. Half Yearly 2026"></div>
+          <div><label>Class</label>${classSelectHtml("", "class", "")}</div>
+          <div><label>Section</label>${sectionSelectHtml("", "section", "")}</div>
+          <div><label>Session</label><select name="session">${SESSIONS.map(x=>`<option>${x}</option>`).join("")}</select></div>
+          <div><label>Type</label><select name="type">
+            <option>Class Test</option><option>Monthly Exam</option><option>Half Yearly</option>
+            <option>Annual Exam</option><option>Model Test</option><option>Pre-Test</option>
+            <option>Mid Term</option><option>Final Exam</option>
+          </select></div>
+          <div><label>Start Date</label><input name="startDate" type="date"></div>
+          <div><label>End Date</label><input name="endDate" type="date"></div>
+          <div><label>Status</label><select name="status"><option>Upcoming</option><option>Running</option><option>Completed</option></select></div>
+        </form>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" data-close>Cancel</button>
+        <button class="btn btn-primary" id="saveExam">Save</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  $$("[data-close]", modal).forEach(b=>b.addEventListener("click", ()=>modal.remove()));
+  $("#saveExam", modal).addEventListener("click", async ()=>{
+    const f = $("#examForm", modal);
+    if(!f.reportValidity()) return;
+    const data = {};
+    [...f.elements].forEach(el=>{ if(el.name) data[el.name] = el.value; });
+    try { await examService.create(data); toast("Exam added","success"); modal.remove(); renderExams(); }
+    catch(err){ toast("Save ব্যর্থ: " + err.message, "error"); }
+  });
+}
+
+/* ================= ADMIT CARDS ================= */
+function getAdmitConfig(){
+  const name = ($("#acExamName")?.value || "").trim();
+  const date = ($("#acExamDate")?.value || "").trim();
+  const time = ($("#acExamTime")?.value || "").trim();
+  const room = ($("#acExamRoom")?.value || "").trim();
+  let timeFmt = time;
+  if (time) {
+    const [h, m] = time.split(":").map(Number);
+    const ampm = h >= 12 ? "PM" : "AM";
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    timeFmt = `${h12}:${String(m).padStart(2, "0")} ${ampm}`;
+  }
+  return { name, date, time: timeFmt, room };
+}
+
+async function renderAdmitCards(){
+  const students = await studentService.list();
+  if(!students.length){
+    $("#content").innerHTML = `<div class="page-head"><div><h1>Admit Cards</h1></div></div>
+      <div class="card card-pad"><div class="empty">
+        <div style="font-size:48px;margin-bottom:12px">🎫</div>
+        <h3 style="font-size:16px;margin-bottom:6px">No students yet</h3>
+      </div></div>`;
+    return;
+  }
+  $("#content").innerHTML = `
+    <div class="page-head no-print">
+      <div><h1>Admit Card Generator</h1><p>3 admit cards per A4 page</p></div>
+      <div class="actions">
+        <button class="btn btn-outline" id="selectAllBtn">Select All</button>
+        <button class="btn btn-outline" id="clearBtn">Clear</button>
+        <button class="btn btn-primary" id="printBtn">🖨 Print</button>
+      </div>
+    </div>
+    <div class="card card-pad no-print" style="margin-bottom:16px">
+      <div class="form-grid" style="grid-template-columns:repeat(4,1fr)">
+        <div><label>Exam Name</label><input id="acExamName" placeholder="e.g. Half Yearly 2026" value=""></div>
+        <div><label>Exam Date</label><input id="acExamDate" type="date"></div>
+        <div><label>Exam Time</label><input id="acExamTime" type="time" value="10:00"></div>
+        <div><label>Room</label><input id="acExamRoom" placeholder="e.g. 201"></div>
+      </div>
+    </div>
+    <div class="table-wrap no-print" style="margin-bottom:20px">
+      <div class="toolbar">
+        ${classFilterHtml("", "acClass")}
+        <select id="acSection"><option value="">All Sections</option>${SECTIONS.map(s=>`<option>${s}</option>`).join("")}</select>
+      </div>
+      <table>
+        <thead><tr><th><input type="checkbox" id="checkAll"></th><th>Photo</th><th>Name</th><th>ID</th><th>Class</th><th>Roll</th></tr></thead>
+        <tbody id="acRows"></tbody>
+      </table>
+    </div>
+    <div style="background:#fff;padding:12px;border-radius:14px;border:1px solid var(--border)">
+      <h3 style="font-size:14px;margin-bottom:10px;color:var(--muted)">Preview (3 per A4 page)</h3>
+      <div id="admitPreview"></div>
+    </div>
+  `;
+  const drawRows = async ()=>{
+    const cls = $("#acClass").value;
+    const sec = $("#acSection").value;
+    const filtered = students.filter(s=>(!cls||s.class===cls)&&(!sec||s.section===sec));
+    $("#acRows").innerHTML = filtered.map(s=>`
+      <tr>
+        <td><input type="checkbox" class="acCheck" value="${s.id}" checked></td>
+        <td><img class="photo-sm" src="${s.photo}" onerror="this.src='https://i.pravatar.cc/120?img=1'"></td>
+        <td>${s.name}</td><td>${s.id}</td><td>${s.class||"—"}</td><td>${s.roll||"—"}</td>
+      </tr>
+    `).join("");
+    drawPreview();
+  };
+  const drawPreview = ()=>{
+    const ids = $$(".acCheck:checked").map(c=>c.value);
+    const selected = students.filter(s=>ids.includes(s.id));
+    const cfg = getAdmitConfig();
+    const cardsHtml = selected.map(s=>admitCardHtml(s, cfg)).join("");
+    $("#admitPreview").innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">${cardsHtml}</div>`;
+  };
+  $("#acClass").addEventListener("change", drawRows);
+  $("#acSection").addEventListener("change", drawRows);
+  $("#checkAll").addEventListener("change", e=>{ $$(".acCheck").forEach(c=>c.checked = e.target.checked); drawPreview(); });
+  $("#selectAllBtn").addEventListener("click", ()=>{ $$(".acCheck").forEach(c=>c.checked=true); drawPreview(); });
+  $("#clearBtn").addEventListener("click", ()=>{ $$(".acCheck").forEach(c=>c.checked=false); drawPreview(); });
+  ["acExamName","acExamDate","acExamTime","acExamRoom"].forEach(id=>{
+    const el = $("#"+id);
+    if (el) el.addEventListener("input", drawPreview);
+  });
+  $("#printBtn").addEventListener("click", ()=>{
+    const ids = $$(".acCheck:checked").map(c=>c.value);
+    const selected = students.filter(s=>ids.includes(s.id));
+    if(!selected.length){ toast("Select at least one student","error"); return; }
+    const cfg = getAdmitConfig();
+    const win = window.open("", "_blank");
+    const html = selected.map(s=>admitCardHtml(s, cfg)).join("");
+    win.document.write(`
+      <html><head><title>Admit Cards</title>
+      <style>
+        @page{size:A4;margin:10mm}
+        body{font-family:Inter,sans-serif;margin:0;padding:0}
+        .admit-card{height:88mm;page-break-inside:avoid;break-inside:avoid;border:1.5px dashed #333;padding:6mm;margin-bottom:6mm;box-sizing:border-box}
+        .admit-card:nth-child(3n){page-break-after:always}
+        .admit-head{display:flex;align-items:center;gap:12px;border-bottom:2px solid #1d4ed8;padding-bottom:8px;margin-bottom:10px}
+        .admit-logo{width:46px;height:46px;border-radius:10px;background:#1d4ed8;color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex-shrink:0;overflow:hidden}
+        .admit-logo img{width:100%;height:100%;object-fit:contain;padding:2px;background:#fff;border-radius:10px}
+        .admit-head h2{color:#1e40af;font-size:17px;font-weight:700;line-height:1.1;margin:0}
+        .admit-head .sub{font-size:11.5px;color:#475569}
+        .admit-head .exam-tag{margin-left:auto;text-align:right}
+        .admit-head .exam-tag .t1{font-weight:600;font-size:13px;color:#1e40af}
+        .admit-head .exam-tag .t2{font-size:11px;color:#64748b}
+        .admit-body{display:grid;grid-template-columns:80px 1fr 1fr;gap:14px;font-size:12.5px}
+        .admit-photo{width:80px;height:96px;border:1.5px solid #1d4ed8;border-radius:6px;object-fit:cover;background:#f8fafc}
+        .admit-info div{margin-bottom:4px;display:flex;gap:6px}
+        .admit-info .k{color:#64748b;min-width:70px}
+        .admit-info .v{font-weight:600}
+        .admit-sign{margin-top:10px;display:flex;justify-content:space-between;font-size:11px;color:#475569;border-top:1px dashed #cbd5e1;padding-top:6px;grid-column:1/-1}
+        .admit-sign .sig{border-top:1px solid #475569;padding-top:2px;min-width:110px;text-align:center}
+      </style></head><body>${html}
+      <script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script>
+      </body></html>
+    `);
+    win.document.close();
+  });
+  await drawRows();
+}
+
+function admitCardHtml(s, cfg){
+  const settings = getSettings();
+  cfg = cfg || { name:"", date:"", time:"10:00 AM", room:"" };
+  return `
+    <div class="admit-card">
+      <div class="admit-head">
+        <div class="admit-logo">${getLogoHtml()}</div>
+        <div><h2>${settings.name||"NABIL ACADEMY"}</h2>
+          <div class="sub">${settings.address||""} · ${settings.phone||""}</div>
+        </div>
+        <div class="exam-tag">
+          <div class="t1">${cfg.name || "Exam"}</div>
+          <div class="t2">Session: ${s.session||"2026"}</div>
+        </div>
+      </div>
+      <div class="admit-body">
+        <img class="admit-photo" src="${s.photo}" onerror="this.src='https://i.pravatar.cc/120?img=1'">
+        <div class="admit-info">
+          <div><span class="k">Name:</span><span class="v">${s.name}</span></div>
+          <div><span class="k">Student ID:</span><span class="v">${s.id}</span></div>
+          <div><span class="k">Roll:</span><span class="v">${s.roll||"—"}</span></div>
+          <div><span class="k">Class:</span><span class="v">${s.class||"—"} - ${s.section||"—"}</span></div>
+        </div>
+        <div class="admit-info">
+          <div><span class="k">Session:</span><span class="v">${s.session||"2026"}</span></div>
+          <div><span class="k">Exam Date:</span><span class="v">${cfg.date || "—"}</span></div>
+          <div><span class="k">Time:</span><span class="v">${cfg.time || "—"}</span></div>
+          <div><span class="k">Room:</span><span class="v">${cfg.room || "—"}</span></div>
+        </div>
+        <div class="admit-sign">
+          <div class="sig">Exam Controller</div>
+          <div class="sig">${settings.headTeacher||"Head Teacher"}</div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ================= FEES ================= */
+async function renderFees(){
+  const fees = await feeService.list();
+  const students = await studentService.list();
+  const q = ($("#feeSearch")?.value||"").toLowerCase();
+  const filtered = fees.filter(f=>!q || (f.studentName||"").toLowerCase().includes(q) || (f.studentId||"").toLowerCase().includes(q));
+  $("#content").innerHTML = `
+    <div class="page-head">
+      <div><h1>Fees</h1><p>${filtered.length} fee records</p></div>
+      <div class="actions">
+        ${students.length ? `<button class="btn btn-primary" id="addFeeBtn">➕ Add Fee</button>` : ""}
+      </div>
+    </div>
+    ${!students.length ? `
+      <div class="card card-pad"><div class="empty">
+        <div style="font-size:48px;margin-bottom:12px">💵</div>
+        <h3 style="font-size:16px;margin-bottom:6px">No students yet</h3>
+      </div></div>` :
+      filtered.length ? `
+      <div class="table-wrap">
+        <div class="toolbar">
+          <input type="search" id="feeSearch" placeholder="Search student…" value="${q}">
+        </div>
+        <table>
+          <thead><tr><th>Fee ID</th><th>Student</th><th>Class</th><th>Total</th><th>Paid</th><th>Due</th><th>Method</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${filtered.map(f=>`
+              <tr>
+                <td>${f.id}</td>
+                <td><strong>${f.studentName||"—"}</strong><div style="font-size:11px;color:var(--muted)">${f.studentId||""}</div></td>
+                <td>${f.class||"—"}</td>
+                <td>${formatBDT(f.total)}</td>
+                <td>${formatBDT(f.paid)}</td>
+                <td>${formatBDT(f.due)}</td>
+                <td>${f.method||"—"}</td>
+                <td><span class="badge ${f.status==="Paid"?"badge-green":f.status==="Partial"?"badge-amber":"badge-red"}">${f.status||"—"}</span></td>
+                <td><div class="row-actions">
+                  <button title="Receipt" data-fact="rcpt" data-id="${f.id}">🧾</button>
+                  <button title="Edit" data-fact="edit" data-id="${f.id}">✏️</button>
+                  <button class="d" title="Delete" data-fact="del" data-id="${f.id}">🗑</button>
+                </div></td>
+              </tr>`).join("")}
+          </tbody>
+        </table>
+      </div>` : `
+      <div class="card card-pad"><div class="empty">
+        <div style="font-size:48px;margin-bottom:12px">💵</div>
+        <h3 style="font-size:16px;margin-bottom:6px">No fee records yet</h3>
+        <button class="btn btn-primary" onclick="document.getElementById('addFeeBtn').click()">➕ Add Fee Record</button>
+      </div></div>`}
+  `;
+  if($("#feeSearch")) $("#feeSearch").addEventListener("input", ()=>renderFees());
+  if($("#addFeeBtn")) $("#addFeeBtn").addEventListener("click", ()=>openFeeForm());
+  $$("[data-fact]").forEach(b=>b.addEventListener("click", async ()=>{
+    const id = b.dataset.id;
+    if(b.dataset.fact === "rcpt"){ const f = await feeService.get(id); openReceipt(f); return; }
+    if(b.dataset.fact === "edit"){ return openFeeForm(id); }
+    if(b.dataset.fact === "del"){
+      const ok = await confirmDialog({ title: "Delete Fee Record?", message: "এই fee record permanently delete হবে।", confirmText: "Delete Record" });
+      if(!ok) return;
+      try { await feeService.remove(id); toast("Fee deleted ✅","success"); renderFees(); }
+      catch(err){ toast("Delete ব্যর্থ: " + err.message, "error"); }
+    }
+  }));
+}
+async function openFeeForm(id=null){
+  const isEdit = !!id;
+  const students = await studentService.list();
+  const existing = isEdit ? await feeService.get(id) : null;
+  const modal = document.createElement("div");
+  modal.className = "modal-bg";
+  modal.innerHTML = `
+    <div class="modal">
+      <div class="modal-head"><h3>${isEdit?"Edit Fee Record":"Add Fee Record"}</h3><button class="icon-btn" data-close>✕</button></div>
+      <div class="modal-body">
+        <form id="feeForm" class="form-grid">
+          <div class="full"><label>Student</label>
+            <select name="studentId" required>
+              <option value="">— Select Student —</option>
+              ${students.map(s=>`<option value="${s.id}" ${existing?.studentId===s.id?"selected":""}>${s.name} (${s.id}) — ${s.class||""} ${s.section||""}</option>`).join("")}
+            </select>
+          </div>
+          <div><label>Monthly Fee</label><input name="monthly" type="number" value="${existing?.types?.monthly||0}"></div>
+          <div><label>Exam Fee</label><input name="exam" type="number" value="${existing?.types?.exam||0}"></div>
+          <div><label>Transport Fee</label><input name="transport" type="number" value="${existing?.types?.transport||0}"></div>
+          <div><label>Other Fee</label><input name="other" type="number" value="${existing?.types?.other||0}"></div>
+          <div><label>Discount</label><input name="discount" type="number" value="${existing?.discount||0}"></div>
+          <div><label>Paid Amount</label><input name="paid" type="number" value="${existing?.paid||0}"></div>
+          <div><label>Payment Method</label>
+            <select name="method">${["Cash","bKash","Nagad","Rocket","Bank","Card","Other"].map(m=>`<option ${existing?.method===m?"selected":""}>${m}</option>`).join("")}</select>
+          </div>
+          <div><label>Date</label><input name="date" type="date" value="${existing?.date||new Date().toISOString().slice(0,10)}"></div>
+        </form>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" data-close>Cancel</button>
+        <button class="btn btn-primary" id="saveFee">${isEdit?"Update":"Save"}</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  const close = ()=>modal.remove();
+  $$("[data-close]", modal).forEach(b=>b.addEventListener("click", close));
+  modal.addEventListener("click", e=>{ if(e.target===modal) close(); });
+  $("#saveFee", modal).addEventListener("click", async ()=>{
+    const f = $("#feeForm", modal);
+    if(!f.reportValidity()) return;
+    const studentId = f.elements.studentId.value;
+    const student = students.find(x=>x.id===studentId);
+    if(!student){ toast("Select a student","error"); return; }
+    const types = {
+      monthly: Number(f.elements.monthly.value)||0,
+      exam: Number(f.elements.exam.value)||0,
+      transport: Number(f.elements.transport.value)||0,
+      other: Number(f.elements.other.value)||0,
+    };
+    const discount = Number(f.elements.discount.value)||0;
+    const paid = Number(f.elements.paid.value)||0;
+    const total = Object.values(types).reduce((a,b)=>a+b,0) - discount;
+    const due = Math.max(0, total - paid);
+    const data = {
+      studentId: student.id, studentName: student.name,
+      class: student.class, section: student.section, roll: student.roll,
+      session: student.session || "2026",
+      types, discount, total, paid, due,
+      method: f.elements.method.value,
+      date: f.elements.date.value,
+      status: paid >= total ? "Paid" : (paid > 0 ? "Partial" : "Unpaid"),
+    };
+    try {
+      if(isEdit){ await feeService.update(id, data); toast("Fee updated","success"); }
+      else { await feeService.create(data); toast("Fee added","success"); }
+      close(); renderFees();
+    } catch(err){ toast("Save ব্যর্থ: " + err.message, "error"); }
+  });
+}
+function openReceipt(f){
+  if(!f) return;
+  const settings = getSettings();
+  const receiptNo = `NAB-2026-${String(Math.floor(Math.random()*999999)).padStart(6,"0")}`;
+  const w = window.open("", "_blank");
+  w.document.write(`
+    <html><head><title>Receipt ${receiptNo}</title>
+    <style>
+      @page{size:A4;margin:15mm}
+      body{font-family:Inter,sans-serif;padding:20px;color:#0f172a}
+      .rcpt{border:2px solid #1d4ed8;border-radius:10px;padding:24px;max-width:720px;margin:0 auto}
+      .rcpt-head{display:flex;align-items:center;gap:14px;border-bottom:2px dashed #94a3b8;padding-bottom:12px;margin-bottom:14px}
+      .logo{width:56px;height:56px;border-radius:12px;background:#fff;border:1px solid #e2e8f0;display:grid;place-items:center;overflow:hidden}
+      .logo img{width:100%;height:100%;object-fit:contain;padding:3px}
+      .rcpt-head h1{color:#1e40af;font-size:20px;font-weight:700;margin:0}
+      .rcpt-head .info{font-size:12px;color:#475569;margin-top:2px}
+      .rcpt-title{display:inline-block;background:#1d4ed8;color:#fff;padding:4px 14px;border-radius:6px;font-size:12px;letter-spacing:.06em;font-weight:600;margin-bottom:12px}
+      .rcpt-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;margin-bottom:14px}
+      .rcpt-row .r{display:flex;gap:6px}
+      .rcpt-row .k{color:#64748b;min-width:110px}
+      .rcpt-total{background:#f1f5f9;border-radius:8px;padding:12px;display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+      .rcpt-foot{margin-top:24px;display:flex;justify-content:space-between;font-size:12px}
+      .sig{border-top:1px solid #475569;padding-top:3px;min-width:150px;text-align:center}
+    </style></head><body>
+      <div class="rcpt">
+        <div class="rcpt-head">
+          <div class="logo">${getLogoHtml()}</div>
+          <div><h1>${settings.name||"NABIL ACADEMY"}</h1><div class="info">${settings.address||""} · Phone: ${settings.phone||""}</div></div>
+        </div>
+        <span class="rcpt-title">PAYMENT RECEIPT</span>
+        <div class="rcpt-row">
+          <div class="r"><span class="k">Receipt No:</span><strong>${receiptNo}</strong></div>
+          <div class="r"><span class="k">Date:</span><strong>${f.date || new Date().toLocaleDateString()}</strong></div>
+          <div class="r"><span class="k">Student:</span><strong>${f.studentName||"—"}</strong></div>
+          <div class="r"><span class="k">Student ID:</span><strong>${f.studentId||"—"}</strong></div>
+          <div class="r"><span class="k">Class:</span><strong>${f.class||"—"} - ${f.section||"—"}</strong></div>
+          <div class="r"><span class="k">Method:</span><strong>${f.method||"—"}</strong></div>
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:14px">
+          <thead><tr style="background:#dbeafe">
+            <th style="border:1px solid #94a3b8;padding:8px;text-align:left">Particulars</th>
+            <th style="border:1px solid #94a3b8;padding:8px;text-align:right">Amount</th>
+          </tr></thead>
+          <tbody>
+            <tr><td style="border:1px solid #94a3b8;padding:8px">Monthly Fee</td><td style="border:1px solid #94a3b8;padding:8px;text-align:right">${formatBDT(f.types?.monthly||0)}</td></tr>
+            <tr><td style="border:1px solid #94a3b8;padding:8px">Exam Fee</td><td style="border:1px solid #94a3b8;padding:8px;text-align:right">${formatBDT(f.types?.exam||0)}</td></tr>
+            <tr><td style="border:1px solid #94a3b8;padding:8px">Transport Fee</td><td style="border:1px solid #94a3b8;padding:8px;text-align:right">${formatBDT(f.types?.transport||0)}</td></tr>
+            <tr><td style="border:1px solid #94a3b8;padding:8px">Other Fee</td><td style="border:1px solid #94a3b8;padding:8px;text-align:right">${formatBDT(f.types?.other||0)}</td></tr>
+            <tr><td style="border:1px solid #94a3b8;padding:8px">Discount</td><td style="border:1px solid #94a3b8;padding:8px;text-align:right">- ${formatBDT(f.discount||0)}</td></tr>
+            <tr style="background:#f8fafc"><td style="border:1px solid #94a3b8;padding:8px;font-weight:600">Total</td><td style="border:1px solid #94a3b8;padding:8px;text-align:right;font-weight:600">${formatBDT(f.total)}</td></tr>
+          </tbody>
+        </table>
+        <div class="rcpt-total"><span>Total Paid</span><span>${formatBDT(f.paid)}</span></div>
+        <div class="rcpt-total" style="margin-top:6px;background:#fef3c7"><span>Due</span><span>${formatBDT(f.due)}</span></div>
+        <div class="rcpt-foot">
+          <div class="sig">Received By</div>
+          <div class="sig">Authorized Signature</div>
+        </div>
+      </div>
+      <script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script>
+    </body></html>
+  `);
+  w.document.close();
+}
+async function renderPayments(){
+  const fees = await feeService.list();
+  const payments = fees.filter(f=>(f.paid||0) > 0).slice(0,50);
+  $("#content").innerHTML = `
+    <div class="page-head"><div><h1>Payments</h1><p>Recent payment history</p></div></div>
+    ${payments.length ? `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Fee ID</th><th>Student</th><th>Amount</th><th>Method</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody>
+          ${payments.map(f=>`
+            <tr>
+              <td>${f.id}</td><td>${f.studentName||"—"}</td>
+              <td>${formatBDT(f.paid)}</td><td>${f.method||"—"}</td>
+              <td>${f.date||"—"}</td>
+              <td><span class="badge ${f.status==="Paid"?"badge-green":"badge-amber"}">${f.status||"—"}</span></td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>` : `
+    <div class="card card-pad"><div class="empty">
+      <div style="font-size:48px;margin-bottom:12px">🧾</div>
+      <h3 style="font-size:16px;margin-bottom:6px">No payments yet</h3>
+    </div></div>`}
+  `;
+}
+
+/* ================= NOTICES ================= */
+async function renderNotices(){
+  const notices = await noticeService.list();
+  $("#content").innerHTML = `
+    <div class="page-head">
+      <div><h1>Notices</h1><p>${notices.length} notices</p></div>
+      <div class="actions"><button class="btn btn-primary" id="addNoticeBtn">➕ Add Notice</button></div>
+    </div>
+    ${notices.length ? `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Title</th><th>Category</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${notices.map(n=>`
+            <tr>
+              <td><strong>${n.title}</strong><div style="font-size:11.5px;color:var(--muted)">${n.description||""}</div></td>
+              <td>${n.category||"—"}</td><td>${n.date||"—"}</td>
+              <td><span class="badge ${n.status==="Published"?"badge-green":"badge-slate"}">${n.status||"—"}</span></td>
+              <td><div class="row-actions"><button class="d" data-ndel="${n.id}">🗑</button></div></td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+    </div>` : `
+    <div class="card card-pad"><div class="empty">
+      <div style="font-size:48px;margin-bottom:12px">📢</div>
+      <h3 style="font-size:16px;margin-bottom:6px">No notices yet</h3>
+      <button class="btn btn-primary" onclick="document.getElementById('addNoticeBtn').click()">➕ Add Notice</button>
+    </div></div>`}
+  `;
+  $("#addNoticeBtn").addEventListener("click", openNoticeForm);
+  $$("[data-ndel]").forEach(b=>b.addEventListener("click", async ()=>{
+    const ok = await confirmDialog({ title: "Delete Notice?", message: "এই notice permanently delete হবে।", confirmText: "Delete Notice" });
+    if(!ok) return;
+    try { await noticeService.remove(b.dataset.ndel); toast("Notice deleted ✅","success"); renderNotices(); }
+    catch(err){ toast("Delete ব্যর্থ: " + err.message, "error"); }
+  }));
+}
+function openNoticeForm(){
+  const modal = document.createElement("div");
+  modal.className = "modal-bg";
+  modal.innerHTML = `
+    <div class="modal modal-sm">
+      <div class="modal-head"><h3>Add Notice</h3><button class="icon-btn" data-close>✕</button></div>
+      <div class="modal-body">
+        <form id="noticeForm" class="form-grid">
+          <div class="full"><label>Title</label><input name="title" required></div>
+          <div class="full"><label>Description</label><textarea name="description" rows="3"></textarea></div>
+          <div><label>Category</label><select name="category"><option>General</option><option>Exam</option><option>Event</option><option>Meeting</option><option>Holiday</option></select></div>
+          <div><label>Date</label><input name="date" type="date" required></div>
+          <div><label>Status</label><select name="status"><option>Draft</option><option>Published</option></select></div>
+        </form>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" data-close>Cancel</button>
+        <button class="btn btn-primary" id="saveNotice">Save</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+  $$("[data-close]", modal).forEach(b=>b.addEventListener("click", ()=>modal.remove()));
+  $("#saveNotice", modal).addEventListener("click", async ()=>{
+    const f = $("#noticeForm", modal);
+    if(!f.reportValidity()) return;
+    const data = {};
+    [...f.elements].forEach(el=>{ if(el.name) data[el.name] = el.value; });
+    try { await noticeService.create(data); toast("Notice added","success"); modal.remove(); renderNotices(); }
+    catch(err){ toast("Save ব্যর্থ: " + err.message, "error"); }
+  });
+}
+
+/* ================= CALENDAR ================= */
+async function renderCalendar(){
+  const today = new Date();
+  const year = today.getFullYear(), month = today.getMonth();
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  let cells = "";
+  for(let i=0;i<firstDay;i++) cells += `<div class="cal-cell" style="background:#f8fafc"></div>`;
+  for(let d=1;d<=daysInMonth;d++){
+    cells += `<div class="cal-cell"><div class="d">${d}</div></div>`;
+  }
+  $("#content").innerHTML = `
+    <div class="page-head"><div><h1>School Calendar</h1><p>${today.toLocaleString('default',{month:'long'})} ${year}</p></div></div>
+    <div class="card card-pad">
+      <div class="cal-grid" style="margin-bottom:6px">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>`<div class="cal-cell head">${d}</div>`).join("")}</div>
+      <div class="cal-grid">${cells}</div>
+    </div>
+  `;
+}
+
+/* ================= REPORTS ================= */
+async function renderReports(){
+  $("#content").innerHTML = `
+    <div class="page-head"><div><h1>Reports</h1><p>Generate and export reports</p></div></div>
+    <div class="stat-grid">
+      ${[
+        {t:"Student Report", i:"👥"},{t:"Teacher Report", i:"🎓"},
+        {t:"Attendance Report", i:"✅"},{t:"Fee Report", i:"💵"},
+        {t:"Due Report", i:"⚠️"},{t:"Result Report", i:"🏆"},
+        {t:"Admission Report", i:"📋"},{t:"Class Performance", i:"📈"},
+      ].map(r=>`
+        <button class="stat" style="text-align:left;cursor:pointer" data-rpt="${r.t}">
+          <div class="ico tone-blue" style="font-size:20px">${r.i}</div>
+          <div><div class="val" style="font-size:15px">${r.t}</div><div class="lbl">Click to generate</div></div>
+        </button>
+      `).join("")}
+    </div>
+  `;
+  $$("[data-rpt]").forEach(b=>b.addEventListener("click", ()=>toast(b.dataset.rpt+" — generating…","info")));
+}
+
+/* ================= SETTINGS ================= */
+async function renderSettings(){
+  const s = getSettings();
+  $("#content").innerHTML = `
+    <div class="page-head"><div><h1>Settings</h1><p>School configuration</p></div></div>
+    <div class="card card-pad" style="margin-bottom:20px;border:2px solid #fecaca">
+      <h3 style="font-size:15px;font-weight:600;margin-bottom:6px;color:#b91c1c">⚠️ Danger Zone</h3>
+      <p style="color:#64748b;font-size:12.5px;margin-bottom:14px">
+        এই অপশনগুলো সব ডেটা Firestore থেকে permanently delete করবে।
+      </p>
+      <button class="btn btn-danger" id="fullResetBtn">🔄 Full Reset — সব ডেটা মুছে ফেলো</button>
+    </div>
+    <div class="card card-pad" style="margin-bottom:20px">
+      <h3 style="font-size:15px;font-weight:600;margin-bottom:14px">School Logo</h3>
+      <div style="display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap">
+        <div id="logoBox" style="width:120px;height:120px;border-radius:14px;border:2px dashed #cbd5e1;display:grid;place-items:center;background:#f8fafc;overflow:hidden">
+          ${s.logo ? `<img src="${s.logo}" style="width:100%;height:100%;object-fit:contain">`
+                   : `<div style="text-align:center;color:#94a3b8;font-size:12px">No logo<br>uploaded</div>`}
+        </div>
+        <div style="flex:1;min-width:240px">
+          <input type="file" id="logoFile" accept="image/*" style="width:100%;padding:8px;border:1px solid #e2e8f0;border-radius:8px;background:#fff">
+          <div style="font-size:11.5px;color:#64748b;margin-top:6px">PNG recommended, 500 KB এর কম। অথবা সরাসরি URL:</div>
+          <input type="text" id="logoUrl" value="${s.logo||""}" placeholder="https://…" style="width:100%;margin-top:6px;padding:9px 11px;border:1px solid #e2e8f0;border-radius:9px">
+          <div style="margin-top:10px;display:flex;gap:8px">
+            <button class="btn btn-primary btn-sm" id="saveLogoBtn">💾 Save Logo</button>
+            <button class="btn btn-outline btn-sm" id="removeLogoBtn">🗑 Remove</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card card-pad">
+      <h3 style="font-size:15px;font-weight:600;margin-bottom:14px">Institution Information</h3>
+      <form id="settingsForm" class="form-grid">
+        <div class="full"><label>Institution Name</label><input name="name" value="${s.name||""}"></div>
+        <div><label>Phone</label><input name="phone" value="${s.phone||""}"></div>
+        <div><label>Email</label><input name="email" value="${s.email||""}"></div>
+        <div class="full"><label>Address</label><input name="address" value="${s.address||""}"></div>
+        <div><label>Website</label><input name="website" value="${s.website||""}"></div>
+        <div><label>Principal / Head</label><input name="headTeacher" value="${s.headTeacher||""}"></div>
+      </form>
+      <div style="margin-top:16px;display:flex;gap:8px">
+        <button class="btn btn-primary" id="saveSettings">💾 Save Settings</button>
+        <button class="btn btn-outline" id="resetSettings">Reset to Default</button>
+      </div>
+    </div>
+  `;
+  $("#fullResetBtn").addEventListener("click", async ()=>{
+    const ok = await confirmFullReset();
+    if(!ok) return;
+    toast("🔄 Full reset শুরু হচ্ছে…","info");
+    try {
+      const results = await fullReset();
+      console.log("Reset results:", results);
+      let total = 0, errs = 0;
+      for(const [k,v] of Object.entries(results)){
+        if(typeof v === "object") total += v.success;
+        else errs++;
+      }
+      if(errs) toast(`⚠️ Reset complete with ${errs} errors — check console`,"error");
+      else toast(`✅ Full reset complete — ${total} records deleted`,"success");
+      setTimeout(()=>{ navigate("dashboard"); }, 1200);
+    } catch(err){
+      console.error(err);
+      toast("Reset failed: " + err.message, "error");
+    }
+  });
+  $("#logoFile").addEventListener("change", e=>{
+    const file = e.target.files[0]; if(!file) return;
+    if(file.size > 500 * 1024){ toast("Logo 500 KB এর কম হতে হবে।","error"); return; }
+    const reader = new FileReader();
+    reader.onload = ev=>{
+      $("#logoBox").innerHTML = `<img src="${ev.target.result}" style="width:100%;height:100%;object-fit:contain">`;
+      $("#logoUrl").value = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  $("#logoUrl").addEventListener("input", e=>{
+    if(e.target.value) $("#logoBox").innerHTML = `<img src="${e.target.value}" style="width:100%;height:100%;object-fit:contain">`;
+  });
+  $("#saveLogoBtn").addEventListener("click", ()=>{
+    saveSettings({ logo: $("#logoUrl").value.trim() });
+    toast("Logo saved!","success"); refreshLogoEverywhere();
+  });
+  $("#removeLogoBtn").addEventListener("click", async ()=>{
+    const ok = await confirmDialog({ title:"Remove Logo?", message:"Logo মুছে ফেলা হবে।", confirmText:"Remove" });
+    if(!ok) return;
+    saveSettings({ logo:"" });
+    $("#logoBox").innerHTML = `<div style="text-align:center;color:#94a3b8;font-size:12px">No logo<br>uploaded</div>`;
+    $("#logoUrl").value = "";
+    toast("Logo removed","info"); refreshLogoEverywhere();
+  });
+  $("#saveSettings").addEventListener("click", ()=>{
+    const f = $("#settingsForm");
+    const data = {};
+    [...f.elements].forEach(el=>{ if(el.name) data[el.name] = el.value; });
+    saveSettings(data);
+    toast("Settings saved","success"); refreshLogoEverywhere();
+  });
+  $("#resetSettings").addEventListener("click", async ()=>{
+    const ok = await confirmDialog({ title:"Reset Settings?", message:"সব settings মুছে যাবে।", confirmText:"Reset" });
+    if(!ok) return;
+    storage.remove("na_settings");
+    toast("Settings reset","info"); renderSettings(); refreshLogoEverywhere();
+  });
+}
+
+/* ================= TOPBAR ================= */
+function bindTopbar(){
+  $("#notifBtn").addEventListener("click", e=>{
+    e.stopPropagation();
+    $("#notifMenu").classList.toggle("hidden");
+    $("#userMenu").classList.add("hidden");
+  });
+  $("#userBtn").addEventListener("click", e=>{
+    e.stopPropagation();
+    $("#userMenu").classList.toggle("hidden");
+    $("#notifMenu").classList.add("hidden");
+  });
+  document.addEventListener("click", ()=>{
+    $("#notifMenu")?.classList.add("hidden");
+    $("#userMenu")?.classList.add("hidden");
+    $("#searchResults")?.classList.add("hidden");
+  });
+  $("#logoutBtn").addEventListener("click", async ()=>{
+    try { const FB = getFB(); await FB.signOut(FB.auth); } catch(e){ console.warn(e); }
+    currentUser = null;
+    showLogin();
+    toast("Logged out","info");
+  });
+  document.querySelectorAll("[data-goto]").forEach(el=>{
+    el.addEventListener("click", ()=>navigate(el.dataset.goto));
+  });
+  const search = $("#globalSearch");
+  search.addEventListener("input", async e=>{
+    const q = e.target.value.trim().toLowerCase();
+    const box = $("#searchResults");
+    if(!q){ box.classList.add("hidden"); box.innerHTML = ""; return; }
+    try {
+      const students = await studentService.list();
+      const teachers = await teacherService.list();
+      const notices = await noticeService.list();
+      const results = [
+        ...students.filter(s=>s.name.toLowerCase().includes(q)||s.id.toLowerCase().includes(q)).slice(0,4).map(s=>({label:s.name, tag:"Student", route:"students"})),
+        ...teachers.filter(t=>t.name.toLowerCase().includes(q)).slice(0,3).map(t=>({label:t.name, tag:"Teacher", route:"teachers"})),
+        ...notices.filter(n=>n.title.toLowerCase().includes(q)).slice(0,3).map(n=>({label:n.title, tag:"Notice", route:"notices"})),
+      ];
+      if(!results.length){ box.innerHTML = `<div class="search-item" style="color:var(--muted)">No results</div>`; }
+      else {
+        box.innerHTML = results.map(r=>`<div class="search-item" data-route="${r.route}"><span>${r.label}</span><span class="tag">${r.tag}</span></div>`).join("");
+        $$(".search-item", box).forEach(el=>el.addEventListener("click", ()=>{ navigate(el.dataset.route); box.classList.add("hidden"); search.value=""; }));
+      }
+      box.classList.remove("hidden");
+    } catch(err){ console.error(err); }
+  });
+  $("#menuBtn").addEventListener("click", ()=>$("#sidebar").classList.add("open"));
+  $("#closeSidebar").addEventListener("click", ()=>$("#sidebar").classList.remove("open"));
+  const onResize = ()=>{
+    if(window.innerWidth < 1024){ $("#menuBtn").style.display = "grid"; $("#closeSidebar").style.display = "grid"; }
+    else { $("#menuBtn").style.display = "none"; $("#closeSidebar").style.display = "none"; $("#sidebar").classList.remove("open"); }
+  };
+  window.addEventListener("resize", onResize);
+  onResize();
+}
+
+/* ================= PUBLIC RESULT CHECKER ================= */
+(function initPublicResultChecker(){
+  const modal = document.getElementById("publicResultModal");
+  if(!modal) return;
+  const classSel = document.getElementById("prClass");
+  const rollInp  = document.getElementById("prRoll");
+  const resultBox = document.getElementById("prResult");
+
+  classSel.innerHTML = `<option value="">— Select Class —</option>
+    <optgroup label="🏫 School">
+      ${INSTITUTION_TYPES.school.classes.map(c=>`<option>${c}</option>`).join("")}
+    </optgroup>
+    <optgroup label="🎓 College">
+      ${INSTITUTION_TYPES.college.classes.map(c=>`<option>${c}</option>`).join("")}
+    </optgroup>
+    <optgroup label="🏛️ University">
+      ${INSTITUTION_TYPES.university.classes.map(c=>`<option>${c}</option>`).join("")}
+    </optgroup>`;
+
+  const openBtn = document.getElementById("publicResultBtn");
+  if(openBtn) openBtn.addEventListener("click", ()=>{
+    modal.classList.remove("hidden");
+    rollInp.focus();
+  });
+  document.getElementById("closePublicResult").addEventListener("click", ()=>{
+    modal.classList.add("hidden");
+  });
+  modal.addEventListener("click", e=>{ if(e.target===modal) modal.classList.add("hidden"); });
+
+  document.getElementById("prSearchBtn").addEventListener("click", async ()=>{
+    const cls = classSel.value;
+    const roll = rollInp.value.trim();
+    if(!cls || !roll){
+      resultBox.innerHTML = `<div class="alert-error">Please select Class and enter Roll number.</div>`;
+      return;
+    }
+    resultBox.innerHTML = `<div class="empty">Searching…</div>`;
+    try {
+      const students = await studentService.list();
+      const matched = students.filter(s =>
+        s.class === cls && String(s.roll||"").trim() === roll
+      );
+      if(!matched.length){
+        resultBox.innerHTML = `<div class="alert-error">No student found with Roll <b>${roll}</b> in <b>${cls}</b>.</div>`;
+        return;
+      }
+      const s = matched[0];
+      const marks = await marksService.list();
+      const r = computeStudentResult(s.id, marks);
+      if(!r.subjects.length){
+        resultBox.innerHTML = `<div class="alert-error">Result not published yet for ${s.name}.</div>`;
+        return;
+      }
+      resultBox.innerHTML = `
+        <div class="card card-pad" style="border:1px solid #e2e8f0">
+          <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">
+            <img src="${s.photo||'https://i.pravatar.cc/120?img=1'}"
+              style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #dbeafe">
+            <div>
+              <div style="font-weight:700;font-size:16px">${s.name}</div>
+              <div style="font-size:12.5px;color:#64748b">Roll: ${s.roll||"—"} · Class: ${s.class||"—"} · Section: ${s.section||"—"}</div>
+            </div>
+          </div>
+          <table style="width:100%;font-size:13px;border-collapse:collapse">
+            <thead><tr style="background:#f8fafc">
+              <th style="text-align:left;padding:6px 8px">Subject</th>
+              <th style="padding:6px 8px">Obtained</th>
+              <th style="padding:6px 8px">Grade</th>
+            </tr></thead>
+            <tbody>
+              ${r.subjects.map(x=>{
+                const gg = gradeFor((x.obtained/x.full)*100);
+                return `<tr>
+                  <td style="padding:6px 8px;border-bottom:1px solid #e2e8f0">${x.subject}</td>
+                  <td style="text-align:center;padding:6px 8px;border-bottom:1px solid #e2e8f0">${x.obtained}/${x.full}</td>
+                  <td style="text-align:center;padding:6px 8px;border-bottom:1px solid #e2e8f0">
+                    <span class="grade-pill ${gg.grade==="A+"?"g-aplus":gg.grade==="A"?"g-a":gg.grade==="B"?"g-b":gg.grade==="C"?"g-c":"g-f"}">${gg.grade}</span>
+                  </td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;text-align:center">
+            <div><div style="font-size:11px;color:#64748b">Total</div><div style="font-weight:700">${r.total}</div></div>
+            <div><div style="font-size:11px;color:#64748b">Average</div><div style="font-weight:700">${r.average.toFixed(2)}</div></div>
+            <div><div style="font-size:11px;color:#64748b">GPA</div><div style="font-weight:700">${r.gpa.toFixed(2)}</div></div>
+            <div><div style="font-size:11px;color:#64748b">Grade</div><div style="font-weight:700">${r.grade}</div></div>
+          </div>
+          <div style="margin-top:14px;text-align:center;display:flex;gap:8px;justify-content:center;align-items:center">
+            <span class="badge ${r.passed?"badge-green":"badge-red"}">${r.passed?"PASSED":"FAILED"}</span>
+            <button class="btn btn-primary btn-sm" id="prPrintBtn">🖨 Print Result</button>
+          </div>
+        </div>
+      `;
+
+      const printBtn = document.getElementById("prPrintBtn");
+      if(printBtn){
+        printBtn.addEventListener("click", ()=>printPublicResult(s, r));
+      }
+    } catch(err){
+      resultBox.innerHTML = `<div class="alert-error">Error: ${err.message}</div>`;
+    }
+  });
+})();
+
+/* ================= PUBLIC RESULT PRINT ================= */
+function printPublicResult(s, r){
+  const settings = getSettings();
+  const subjects = r.subjects || [];
+  const total = subjects.reduce((a,x)=>a+x.obtained,0);
+  const avg = subjects.length ? total/subjects.length : 0;
+  const g = gradeFor(avg);
+  const w = window.open("", "_blank");
+  w.document.write(`
+    <html><head><title>Result - ${s.name}</title>
+    <style>
+      @page{size:A4;margin:12mm}
+      body{font-family:'Inter','Hind Siliguri',sans-serif;color:#0f172a;padding:0;margin:0}
+      .rc-page{width:210mm;padding:12mm;background:#fff;box-sizing:border-box}
+      .rc-head{text-align:center;border-bottom:3px double #1d4ed8;padding-bottom:10px;margin-bottom:14px}
+      .rc-head .logo-box{width:70px;height:70px;margin:0 auto 8px;border-radius:12px;overflow:hidden;background:#fff;border:1px solid #e2e8f0;display:grid;place-items:center}
+      .rc-head .logo-box img{width:100%;height:100%;object-fit:contain;padding:3px}
+      .rc-head h1{color:#1e40af;font-size:22px;font-weight:700;margin:0}
+      .rc-head .addr{font-size:12px;color:#475569;margin-top:2px}
+      .rc-head .title{margin-top:8px;display:inline-block;background:#1d4ed8;color:#fff;padding:4px 18px;border-radius:20px;font-size:12.5px;font-weight:600;letter-spacing:.05em}
+      .rc-student{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:13px;margin-bottom:14px;padding:12px;background:#f8fafc;border-radius:8px;position:relative}
+      .rc-student .r{display:flex;gap:6px}
+      .rc-student .k{color:#64748b;min-width:110px}
+      .rc-student .v{font-weight:600}
+      .photo-box{position:absolute;right:14px;top:14px;width:80px;height:96px;object-fit:cover;border:1.5px solid #1d4ed8;border-radius:6px}
+      .rc-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-bottom:12px}
+      .rc-table th,.rc-table td{border:1px solid #94a3b8;padding:6px 8px;text-align:center}
+      .rc-table th{background:#dbeafe;color:#1e40af;font-weight:600}
+      .rc-table td.sub{text-align:left}
+      .rc-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;font-size:12.5px;margin-bottom:20px}
+      .rc-summary .box{border:1px solid #94a3b8;border-radius:6px;padding:8px;text-align:center}
+      .rc-summary .box .l{font-size:11px;color:#64748b}
+      .rc-summary .box .v{font-weight:700;font-size:15px;margin-top:2px;color:#1e40af}
+      .rc-sign{display:flex;justify-content:space-between;margin-top:60px;font-size:12px}
+      .rc-sign .s{border-top:1px solid #475569;padding-top:3px;min-width:150px;text-align:center}
+    </style></head><body>
+      <div class="rc-page">
+        <div class="rc-head">
+          <div class="logo-box">${getLogoHtml()}</div>
+          <h1>${settings.name||"NABIL ACADEMY"}</h1>
+          <div class="addr">${settings.address||""} · Phone: ${settings.phone||""}</div>
+          <div class="title">ACADEMIC REPORT CARD</div>
+        </div>
+        <div class="rc-student">
+          <img class="photo-box" src="${s.photo||'https://i.pravatar.cc/120?img=1'}">
+          <div class="r"><span class="k">Student Name:</span><span class="v">${s.name}</span></div>
+          <div class="r"><span class="k">Student ID:</span><span class="v">${s.id}</span></div>
+          <div class="r"><span class="k">Roll:</span><span class="v">${s.roll||"—"}</span></div>
+          <div class="r"><span class="k">Class:</span><span class="v">${s.class||"—"}</span></div>
+          <div class="r"><span class="k">Section:</span><span class="v">${s.section||"—"}</span></div>
+          <div class="r"><span class="k">Session:</span><span class="v">${s.session||"—"}</span></div>
+          <div class="r"><span class="k">Father:</span><span class="v">${s.fatherName||"—"}</span></div>
+        </div>
+        <table class="rc-table">
+          <thead><tr><th>#</th><th>Subject</th><th>Full Marks</th><th>Obtained</th><th>Grade</th><th>GPA</th></tr></thead>
+          <tbody>
+            ${subjects.length ? subjects.map((x,i)=>{
+              const pct = (x.obtained/x.full)*100;
+              const gg = gradeFor(pct);
+              return `<tr><td>${i+1}</td><td class="sub">${x.subject}</td><td>${x.full}</td>
+                <td>${x.obtained}</td><td>${gg.grade}</td><td>${gg.gpa.toFixed(2)}</td></tr>`;
+            }).join("") : `<tr><td colspan="6" style="padding:20px;color:#94a3b8">No marks entered yet</td></tr>`}
+          </tbody>
+        </table>
+        <div class="rc-summary">
+          <div class="box"><div class="l">Total</div><div class="v">${total}</div></div>
+          <div class="box"><div class="l">Average</div><div class="v">${avg.toFixed(2)}</div></div>
+          <div class="box"><div class="l">GPA</div><div class="v">${g.gpa.toFixed(2)}</div></div>
+          <div class="box"><div class="l">Grade</div><div class="v">${g.grade}</div></div>
+        </div>
+        <div class="rc-sign">
+          <div class="s">Class Teacher</div>
+          <div class="s">${settings.headTeacher||"Head Teacher"}</div>
+        </div>
+      </div>
+      <script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script>
+    </body></html>
+  `);
+  w.document.close();
+}
+
+/* ================= VIEW SWITCH ================= */
+function showApp(){
+  $("#loginView").classList.add("hidden");
+  $("#appView").classList.remove("hidden");
+  $("#userAvatar").textContent = (currentUser?.name||"A")[0].toUpperCase();
+  $("#userName").textContent = currentUser?.name || "Admin";
+  $("#userRole").textContent = currentUser?.role || "Super Admin";
+  refreshLogoEverywhere();
+  buildSidebar();
+  renderPage();
+}
+function showLogin(){
+  $("#appView").classList.add("hidden");
+  $("#loginView").classList.remove("hidden");
+  refreshLogoEverywhere();
+  const remembered = localStorage.getItem("na_remember");
+  if(remembered){ $("#loginEmail").value = remembered; $("#rememberMe").checked = true; }
+  $("#loginBtn").disabled = false;
+  $("#loginBtnText").textContent = "Sign in";
+}
+
+/* ================= BOOT ================= */
+bindTopbar();
+function waitForFirebase(cb){
+  if(window.FB_READY) cb();
+  else setTimeout(() => waitForFirebase(cb), 50);
+}
+waitForFirebase(() => {
+  const FB = getFB();
+  FB.onAuthStateChanged(FB.auth, async (user) => {
+    if(user){
+      let profile = { name: user.email.split("@")[0], role: "User", email: user.email };
+      try {
+        const snap = await FB.getDocs(FB.collection(FB.db, "users"));
+        const found = snap.docs.find(d => d.id === user.uid);
+        if(found) profile = { ...profile, ...found.data() };
+      } catch(e){}
+      currentUser = { uid: user.uid, ...profile };
+      showApp();
+    } else {
+      currentUser = null;
+      showLogin();
+    }
+  });
+});
+</script>
+</body>
+</html>
